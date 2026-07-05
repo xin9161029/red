@@ -1,0 +1,95 @@
+<template>
+  <div class="detail-container">
+    <div class="header">
+      <div class="container">
+        <div class="logo">红色精神传承与学习平台</div>
+        <div class="nav">
+          <router-link to="/index">首页</router-link>
+          <router-link to="/news">红色新闻</router-link>
+          <router-link to="/story">英雄故事</router-link>
+          <router-link to="/quiz">知识答题</router-link>
+          <router-link to="/message">学习心得</router-link>
+          <router-link to="/book">红色商城</router-link>
+        </div>
+        <div class="user-info">
+          <span>欢迎, {{ userInfo.realname || userInfo.username }}</span>
+          <router-link to="/profile">个人中心</router-link>
+          <a href="#" @click="handleLogout">退出登录</a>
+        </div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="container">
+        <div class="detail-box">
+          <h1>{{ news.title }}</h1>
+          <div class="meta">{{ formatTime(news.createTime) }}</div>
+          <div class="content">{{ news.content }}</div>
+          <router-link to="/news" class="back">返回列表</router-link>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="container">
+        <p>红色精神传承与学习平台 © 2024</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'NewsDetail',
+  data() {
+    return {
+      news: {},
+      userInfo: {}
+    }
+  },
+  mounted() {
+    this.loadData(this.$route.params.id)
+    const user = localStorage.getItem('user')
+    if (user) this.userInfo = JSON.parse(user)
+  },
+  methods: {
+    async loadData(id) {
+      try {
+        const res = await fetch(`/api/news?action=detail&id=${id}`, {
+          headers: { 'Accept': 'application/json' }
+        })
+        const data = await res.json()
+        this.news = data.data || {}
+      } catch (error) {
+        console.error('加载新闻详情失败', error)
+      }
+    },
+    formatTime(time) {
+      if (!time) return ''
+      return new Date(time).toLocaleString()
+    },
+    handleLogout() {
+      localStorage.removeItem('user')
+      this.$router.push('/login')
+    }
+  }
+}
+</script>
+
+<style scoped>
+.detail-container { min-height: 100vh; background: #f5f5f5; }
+.header { background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%); padding: 15px 0; color: #fff; }
+.container { width: 1200px; margin: 0 auto; }
+.header .container { display: flex; justify-content: space-between; align-items: center; }
+.logo { font-size: 24px; font-weight: bold; }
+.nav { display: flex; gap: 30px; }
+.nav a { color: #fff; text-decoration: none; font-size: 16px; }
+.nav a:hover { color: #ffd700; }
+.user-info { display: flex; align-items: center; gap: 15px; }
+.user-info a { color: #fff; text-decoration: none; }
+.main { padding: 30px 0; }
+.detail-box { background: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.detail-box h1 { color: #c0392b; margin-bottom: 20px; font-size: 28px; }
+.meta { color: #999; font-size: 14px; margin-bottom: 30px; }
+.content { line-height: 1.8; font-size: 16px; color: #333; }
+.back { display: inline-block; margin-top: 30px; color: #c0392b; text-decoration: none; }
+.footer { background: #333; color: #fff; padding: 30px 0; text-align: center; margin-top: 50px; }
+</style>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>登录测试</title>
+</head>
+<body>
+    <h2>登录测试</h2>
+    <form id="loginForm">
+        <div>用户名: <input type="text" name="username" value="user"></div>
+        <div>密码: <input type="password" name="password" value="user"></div>
+        <button type="submit">登录</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const params = new URLSearchParams(formData);
+            
+            try {
+                const response = await fetch('/red/login', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'Accept': 'application/json'
+                    },
+                    body: params.toString()
+                });
+                const text = await response.text();
+                document.getElementById('result').innerHTML = '<h3>响应:</h3>' + text;
+            } catch (error) {
+                document.getElementById('result').innerHTML = '错误: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+package com.xxxy.zjx.servlet.admin;
+
+import com.xxxy.zjx.dao.QuestionDAO;
+import com.xxxy.zjx.entity.Question;
+
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
+
+@WebServlet("/admin/question")
+public class AdminQuestionServlet extends HttpServlet {
+
+    private QuestionDAO questionDAO = new QuestionDAO();
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String accept = request.getHeader("Accept");
+        boolean isAjax = accept != null && accept.contains("application/json");
+        
+        String action = request.getParameter("action");
+        if ("add".equals(action)) {
+            request.getRequestDispatcher("/admin/question_add.jsp").forward(request, response);
+        } else if ("edit".equals(action)) {
+            Integer id = Integer.parseInt(request.getParameter("id"));
+            Question question = questionDAO.findById(id);
+            
+            if (isAjax) {
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"success\":true,\"data\":{\"id\":" + question.getId() + ",\"content\":\"" + escapeJson(question.getContent()) + "\",\"optionA\":\"" + question.getOptionA() + "\",\"optionB\":\"" + question.getOptionB() + "\",\"optionC\":\"" + question.getOptionC() + "\",\"optionD\":\"" + question.getOptionD() + "\",\"answer\":\"" + question.getAnswer() + "\",\"score\":" + question.getScore() + "}}");
+            } else {
+                request.setAttribute("question", question);
+                request.getRequestDispatcher("/admin/question_edit.jsp").forward(request, response);
+            }
+        } else if ("delete".equals(action)) {
+            Integer id = Integer.parseInt(request.getParameter("id"));
+            questionDAO.delete(id);
+            
+            if (isAjax) {
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"success\":true,\"message\":\"删除成功\"}");
+            } else {
+                response.sendRedirect(request.getContextPath() + "/admin/question");
+            }
+        } else {
+            List<Question> list = questionDAO.findAll();
+            
+            if (isAjax) {
+                response.setContentType("application/json;charset=UTF-8");
+                StringBuilder sb = new StringBuilder("{\"success\":true,\"list\":[");
+                for (int i = 0; i < list.size(); i++) {
+                    Question q = list.get(i);
+                    sb.append("{\"id\":").append(q.getId()).append(",\"content\":\"").append(escapeJson(q.getContent())).append("\",\"optionA\":\"").append(q.getOptionA()).append("\",\"optionB\":\"").append(q.getOptionB()).append("\",\"optionC\":\"").append(q.getOptionC()).append("\",\"optionD\":\"").append(q.getOptionD()).append("\",\"answer\":\"").append(q.getAnswer()).append("\",\"score\":").append(q.getScore()).append("}");
+                    if (i < list.size() - 1) sb.append(",");
+                }
+                sb.append("]}");
+                response.getWriter().write(sb.toString());
+            } else {
+                request.setAttribute("list", list);
+                request.getRequestDispatcher("/admin/question_list.jsp").forward(request, response);
+            }
+        }
+    }
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        
+        String accept = request.getHeader("Accept");
+        boolean isAjax = accept != null && accept.contains("application/json");
+        
+        String action = request.getParameter("action");
+        
+        String content = request.getParameter("content");
+        String optionA = request.getParameter("optionA");
+        String optionB = request.getParameter("optionB");
+        String optionC = request.getParameter("optionC");
+        String optionD = request.getParameter("optionD");
+        String answer = request.getParameter("answer");
+        Integer score = Integer.parseInt(request.getParameter("score"));
+        
+        if ("add".equals(action)) {
+            Question question = new Question();
+            question.setContent(content);
+            question.setOptionA(optionA);
+            question.setOptionB(optionB);
+            question.setOptionC(optionC);
+            question.setOptionD(optionD);
+            question.setAnswer(answer);
+            question.setScore(score);
+            questionDAO.add(question);
+            
+            if (isAjax) {
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"success\":true,\"message\":\"添加成功\"}");
+            } else {
+                response.sendRedirect(request.getContextPath() + "/admin/question");
+            }
+        } else if ("update".equals(action)) {
+            Integer id = Integer.parseInt(request.getParameter("id"));
+            Question question = questionDAO.findById(id);
+            question.setContent(content);
+            question.setOptionA(optionA);
+            question.setOptionB(optionB);
+            question.setOptionC(optionC);
+            question.setOptionD(optionD);
+            question.setAnswer(answer);
+            question.setScore(score);
+            questionDAO.update(question);
+            
+            if (isAjax) {
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"success\":true,\"message\":\"更新成功\"}");
+            } else {
+                response.sendRedirect(request.getContextPath() + "/admin/question");
+            }
+        }
+    }
+    
+    private String escapeJson(String str) {
+        if (str == null) return "";
+        return str.replace("\\", "\\\\")
+                  .replace("\"", "\\\"")
+                  .replace("\n", "\\n")
+                  .replace("\r", "\\r");
+    }
+}
