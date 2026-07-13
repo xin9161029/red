@@ -52,6 +52,7 @@ public class OrderDAO {
                 order.setQuantity(rs.getInt("quantity"));
                 order.setTotalPrice(rs.getBigDecimal("total_price"));
                 order.setStatus(rs.getInt("status"));
+                order.setPayMethod(rs.getString("pay_method"));
                 order.setCreateTime(rs.getTimestamp("create_time"));
                 order.setBookName(rs.getString("book_name"));
                 order.setUsername(rs.getString("username"));
@@ -98,6 +99,7 @@ public class OrderDAO {
                 order.setQuantity(rs.getInt("quantity"));
                 order.setTotalPrice(rs.getBigDecimal("total_price"));
                 order.setStatus(rs.getInt("status"));
+                order.setPayMethod(rs.getString("pay_method"));
                 order.setCreateTime(rs.getTimestamp("create_time"));
                 order.setBookName(rs.getString("book_name"));
                 list.add(order);
@@ -142,6 +144,7 @@ public class OrderDAO {
                 order.setQuantity(rs.getInt("quantity"));
                 order.setTotalPrice(rs.getBigDecimal("total_price"));
                 order.setStatus(rs.getInt("status"));
+                order.setPayMethod(rs.getString("pay_method"));
                 order.setCreateTime(rs.getTimestamp("create_time"));
                 order.setBookName(rs.getString("book_name"));
                 order.setUsername(rs.getString("username"));
@@ -157,7 +160,7 @@ public class OrderDAO {
     }
 
     public boolean add(Order order, Connection conn) {
-        String sql = "INSERT INTO orders (order_no, user_id, book_id, quantity, total_price, status) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO orders (order_no, user_id, book_id, quantity, total_price, status, pay_method) VALUES (?, ?, ?, ?, ?, ?, ?)";
         PreparedStatement pstmt = null;
         try {
             pstmt = conn.prepareStatement(sql);
@@ -167,6 +170,7 @@ public class OrderDAO {
             pstmt.setInt(4, order.getQuantity());
             pstmt.setBigDecimal(5, order.getTotalPrice());
             pstmt.setInt(6, order.getStatus());
+            pstmt.setString(7, order.getPayMethod());
             return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -193,7 +197,22 @@ public class OrderDAO {
         }
         return false;
     }
-
+    public boolean deleteByBookId(Integer bookId) {
+        String sql = "DELETE FROM orders WHERE book_id = ?";
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        try {
+            conn = DBUtil.getConnection();
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, bookId);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, pstmt);
+        }
+        return false;
+    }
     public boolean delete(Integer id) {
         String sql = "DELETE FROM orders WHERE id = ?";
         Connection conn = null;

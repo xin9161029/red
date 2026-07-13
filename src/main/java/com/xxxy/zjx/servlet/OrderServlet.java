@@ -58,7 +58,7 @@ public class OrderServlet extends HttpServlet {
             List<Order> list = page.getList();
             for (int i = 0; i < list.size(); i++) {
                 Order order = list.get(i);
-                sb.append("{\"id\":").append(order.getId()).append(",\"orderNo\":\"").append(order.getOrderNo()).append("\",\"bookName\":\"").append(order.getBookName() != null ? order.getBookName() : "").append("\",\"quantity\":").append(order.getQuantity()).append(",\"totalPrice\":").append(order.getTotalPrice()).append(",\"status\":").append(order.getStatus()).append(",\"createTime\":\"").append(order.getCreateTime()).append("\"}");
+                sb.append("{\"id\":").append(order.getId()).append(",\"orderNo\":\"").append(order.getOrderNo()).append("\",\"bookName\":\"").append(order.getBookName() != null ? order.getBookName() : "").append("\",\"quantity\":").append(order.getQuantity()).append(",\"totalPrice\":").append(order.getTotalPrice()).append(",\"status\":").append(order.getStatus()).append(",\"payMethod\":\"").append(order.getPayMethod() != null ? order.getPayMethod() : "").append("\",\"createTime\":\"").append(order.getCreateTime()).append("\"}");
                 if (i < list.size() - 1) sb.append(",");
             }
             sb.append("],\"totalPage\":").append(page.getTotalPage()).append(",\"currentPage\":").append(page.getCurrentPage()).append("}}");
@@ -90,6 +90,11 @@ public class OrderServlet extends HttpServlet {
 
         Integer bookId = Integer.parseInt(request.getParameter("bookId"));
         Integer quantity = Integer.parseInt(request.getParameter("quantity"));
+        String payMethod = request.getParameter("payMethod");
+        if (payMethod == null || payMethod.isEmpty()) {
+            payMethod = "wechat";
+        }
+        System.out.println("OrderServlet: payMethod = " + payMethod);
 
         Book book = bookDAO.findById(bookId);
         if (book == null || book.getStock() < quantity) {
@@ -109,7 +114,7 @@ public class OrderServlet extends HttpServlet {
             conn = DBUtil.getConnection();
             conn.setAutoCommit(false);
 
-            boolean updateStock = bookDAO.updateStock(bookId, quantity);
+            boolean updateStock = bookDAO.updateStockAndSales(bookId, quantity, conn);
             if (!updateStock) {
                 conn.rollback();
                 if (isAjax) {
@@ -130,6 +135,7 @@ public class OrderServlet extends HttpServlet {
             order.setQuantity(quantity);
             order.setTotalPrice(book.getPrice().multiply(new BigDecimal(quantity)));
             order.setStatus(0);
+            order.setPayMethod(payMethod);
 
             boolean addOrder = orderDAO.add(order, conn);
             if (!addOrder) {

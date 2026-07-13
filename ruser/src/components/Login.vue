@@ -46,6 +46,7 @@ export default {
         const data = await response.json()
         if (data.success) {
           localStorage.setItem('user', JSON.stringify({ 
+            id: data.id,
             username: data.username, 
             realname: data.realname,
             role: data.role 

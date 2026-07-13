@@ -22,22 +22,67 @@
       <div class="container">
         <div class="history-box">
           <h2>答题历史</h2>
-          <div class="total-score">累计得分：{{ totalScore }}分</div>
-          <table>
-            <thead>
-              <tr><th>题目</th><th>你的答案</th><th>是否正确</th><th>得分</th><th>答题时间</th></tr>
-            </thead>
-            <tbody>
-              <tr v-for="record in records" :key="record.id">
-                <td>{{ record.questionContent }}</td>
-                <td>{{ record.userAnswer }}</td>
-                <td>{{ record.isCorrect === 1 ? '正确' : '错误' }}</td>
-                <td>{{ record.score }}</td>
-                <td>{{ formatTime(record.createTime) }}</td>
-              </tr>
-              <tr v-if="records.length === 0"><td colspan="5">暂无答题记录</td></tr>
-            </tbody>
-          </table>
+          
+          <div class="score-section">
+            <div class="total-score-card">
+              <div class="score-icon">🏆</div>
+              <div class="score-info">
+                <div class="score-label">累计学习积分</div>
+                <div class="score-value">{{ totalScore }}</div>
+              </div>
+            </div>
+            
+            <div class="quiz-scores">
+              <div class="quiz-score-card">
+                <div class="quiz-icon">📚</div>
+                <div class="quiz-info">
+                  <div class="quiz-name">毛泽东思想概论</div>
+                  <div class="quiz-score">最新得分：{{ quizScores[1] || 0 }}分</div>
+                </div>
+              </div>
+              <div class="quiz-score-card">
+                <div class="quiz-icon">🚢</div>
+                <div class="quiz-info">
+                  <div class="quiz-name">党的建设与红船精神</div>
+                  <div class="quiz-score">最新得分：{{ quizScores[2] || 0 }}分</div>
+                </div>
+              </div>
+              <div class="quiz-score-card">
+                <div class="quiz-icon">🏔️</div>
+                <div class="quiz-info">
+                  <div class="quiz-name">长征精神与延安精神</div>
+                  <div class="quiz-score">最新得分：{{ quizScores[3] || 0 }}分</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-for="(typeRecords, quizType) in groupedRecords" :key="quizType" class="record-group">
+            <div class="group-header">
+              <span class="group-icon">{{ getQuizIcon(quizType) }}</span>
+              <span class="group-title">{{ getQuizTypeName(quizType) }}</span>
+              <span class="group-count">共 {{ typeRecords.length }} 条记录</span>
+            </div>
+            <table>
+              <thead>
+                <tr><th>题目序号</th><th>你的答案</th><th>是否正确</th><th>得分</th><th>答题时间</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="(record, index) in typeRecords" :key="record.id">
+                  <td class="question-number">{{ index + 1 }}</td>
+                  <td>{{ record.userAnswer }}</td>
+                  <td :class="['correct-status', record.isCorrect === 1 ? 'correct' : 'wrong']">
+                    {{ record.isCorrect === 1 ? '正确' : '错误' }}
+                  </td>
+                  <td>{{ record.score }}</td>
+                  <td>{{ formatTime(record.createTime) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div v-if="records.length === 0" class="empty-message">暂无答题记录</div>
+          
           <button class="btn" @click="$router.push('/quiz')">开始答题</button>
         </div>
       </div>
@@ -57,7 +102,21 @@ export default {
     return {
       records: [],
       totalScore: 0,
+      quizScores: {},
       userInfo: {}
+    }
+  },
+  computed: {
+    groupedRecords() {
+      const groups = {}
+      this.records.forEach(record => {
+        const quizType = record.quizType || 1
+        if (!groups[quizType]) {
+          groups[quizType] = []
+        }
+        groups[quizType].push(record)
+      })
+      return groups
     }
   },
   mounted() {
@@ -69,10 +128,17 @@ export default {
     async loadHistory() {
       try {
         const res = await fetch('/api/quiz?action=history', {
-          headers: { 'Accept': 'application/json' }
+          headers: { 'Accept': 'application/json' },
+          credentials: 'include'
         })
         const data = await res.json()
+        console.log('答题历史数据:', data)
         this.totalScore = data.totalScore || 0
+        this.quizScores = {
+          1: data.score1 !== undefined ? data.score1 : 0,
+          2: data.score2 !== undefined ? data.score2 : 0,
+          3: data.score3 !== undefined ? data.score3 : 0
+        }
         this.records = data.records || []
       } catch (error) {
         console.error('加载答题历史失败', error)
@@ -80,6 +146,22 @@ export default {
     },
     formatTime(time) {
       return time || ''
+    },
+    getQuizTypeName(quizType) {
+      const names = {
+        1: '毛泽东思想概论',
+        2: '党的建设与红船精神',
+        3: '长征精神与延安精神'
+      }
+      return names[quizType] || '未知试卷'
+    },
+    getQuizIcon(quizType) {
+      const icons = {
+        1: '📚',
+        2: '🚢',
+        3: '🏔️'
+      }
+      return icons[quizType] || '📝'
     },
     handleLogout() {
       localStorage.removeItem('user')
@@ -102,12 +184,40 @@ export default {
 .user-info a { color: #fff; text-decoration: none; }
 .main { padding: 30px 0; }
 .history-box { background: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-.history-box h2 { color: #c0392b; margin-bottom: 20px; }
-.total-score { font-size: 18px; color: #c0392b; margin-bottom: 20px; }
+.history-box h2 { color: #c0392b; margin-bottom: 30px; font-size: 24px; }
+
+.score-section { margin-bottom: 30px; }
+.total-score-card { display: flex; align-items: center; gap: 20px; padding: 25px; background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%); border-radius: 15px; color: #fff; margin-bottom: 20px; }
+.total-score-card .score-icon { font-size: 48px; }
+.total-score-card .score-info { flex: 1; }
+.total-score-card .score-label { font-size: 16px; opacity: 0.9; }
+.total-score-card .score-value { font-size: 42px; font-weight: bold; }
+
+.quiz-scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.quiz-score-card { display: flex; align-items: center; gap: 15px; padding: 20px; background: #f9f9f9; border-radius: 10px; border: 2px solid #eee; }
+.quiz-score-card:hover { border-color: #c0392b; }
+.quiz-score-card .quiz-icon { font-size: 32px; }
+.quiz-score-card .quiz-info { flex: 1; }
+.quiz-score-card .quiz-name { font-size: 15px; color: #333; font-weight: 500; }
+.quiz-score-card .quiz-score { font-size: 18px; color: #c0392b; font-weight: bold; margin-top: 5px; }
+
+.record-group { margin-bottom: 30px; }
+.group-header { display: flex; align-items: center; gap: 10px; padding: 15px 20px; background: #f9f9f9; border-radius: 8px; margin-bottom: 15px; }
+.group-icon { font-size: 24px; }
+.group-title { font-size: 18px; font-weight: 600; color: #333; }
+.group-count { font-size: 14px; color: #666; margin-left: auto; }
+
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 15px; text-align: center; border-bottom: 1px solid #ddd; }
-th { background: #f9f9f9; color: #333; }
-.btn { padding: 12px 30px; background: #c0392b; color: #fff; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 20px; }
-.btn:hover { background: #a93226; }
+th { background: #f9f9f9; color: #333; font-weight: 600; }
+.question-number { font-weight: bold; color: #c0392b; font-size: 16px; }
+.correct-status { font-weight: bold; }
+.correct-status.correct { color: #27ae60; }
+.correct-status.wrong { color: #e74c3c; }
+
+.empty-message { text-align: center; color: #999; padding: 40px; font-size: 16px; }
+
+.btn { padding: 14px 40px; background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 20px; transition: all 0.3s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(192,57,43,0.3); }
 .footer { background: #333; color: #fff; padding: 30px 0; text-align: center; margin-top: 50px; }
 </style>

@@ -52,7 +52,7 @@ public class AdminQuestionServlet extends HttpServlet {
                 StringBuilder sb = new StringBuilder("{\"success\":true,\"list\":[");
                 for (int i = 0; i < list.size(); i++) {
                     Question q = list.get(i);
-                    sb.append("{\"id\":").append(q.getId()).append(",\"content\":\"").append(escapeJson(q.getContent())).append("\",\"optionA\":\"").append(q.getOptionA()).append("\",\"optionB\":\"").append(q.getOptionB()).append("\",\"optionC\":\"").append(q.getOptionC()).append("\",\"optionD\":\"").append(q.getOptionD()).append("\",\"answer\":\"").append(q.getAnswer()).append("\",\"score\":").append(q.getScore()).append("}");
+                    sb.append("{\"id\":").append(q.getId()).append(",\"content\":\"").append(escapeJson(q.getContent())).append("\",\"optionA\":\"").append(q.getOptionA()).append("\",\"optionB\":\"").append(q.getOptionB()).append("\",\"optionC\":\"").append(q.getOptionC()).append("\",\"optionD\":\"").append(q.getOptionD()).append("\",\"answer\":\"").append(q.getAnswer()).append("\",\"score\":").append(q.getScore()).append(",\"type\":").append(q.getType()).append(",\"quizType\":").append(q.getQuizType()).append("}");
                     if (i < list.size() - 1) sb.append(",");
                 }
                 sb.append("]}");
@@ -70,48 +70,89 @@ public class AdminQuestionServlet extends HttpServlet {
         String accept = request.getHeader("Accept");
         boolean isAjax = accept != null && accept.contains("application/json");
         
-        String action = request.getParameter("action");
-        
-        String content = request.getParameter("content");
-        String optionA = request.getParameter("optionA");
-        String optionB = request.getParameter("optionB");
-        String optionC = request.getParameter("optionC");
-        String optionD = request.getParameter("optionD");
-        String answer = request.getParameter("answer");
-        Integer score = Integer.parseInt(request.getParameter("score"));
-        
-        if ("add".equals(action)) {
-            Question question = new Question();
-            question.setContent(content);
-            question.setOptionA(optionA);
-            question.setOptionB(optionB);
-            question.setOptionC(optionC);
-            question.setOptionD(optionD);
-            question.setAnswer(answer);
-            question.setScore(score);
-            questionDAO.add(question);
+        try {
+            String action = request.getParameter("action");
             
-            if (isAjax) {
-                response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"success\":true,\"message\":\"添加成功\"}");
-            } else {
-                response.sendRedirect(request.getContextPath() + "/admin/question");
+            String content = request.getParameter("content");
+            String optionA = request.getParameter("optionA");
+            String optionB = request.getParameter("optionB");
+            String optionC = request.getParameter("optionC");
+            String optionD = request.getParameter("optionD");
+            String answer = request.getParameter("answer");
+            Integer score = 10;
+            try {
+                score = Integer.parseInt(request.getParameter("score"));
+            } catch (Exception e) {
+                score = 10;
             }
-        } else if ("update".equals(action)) {
-            Integer id = Integer.parseInt(request.getParameter("id"));
-            Question question = questionDAO.findById(id);
-            question.setContent(content);
-            question.setOptionA(optionA);
-            question.setOptionB(optionB);
-            question.setOptionC(optionC);
-            question.setOptionD(optionD);
-            question.setAnswer(answer);
-            question.setScore(score);
-            questionDAO.update(question);
+            Integer type = 1;
+            try {
+                type = Integer.parseInt(request.getParameter("type"));
+            } catch (Exception e) {
+                type = 1;
+            }
+            Integer quizType = 1;
+            try {
+                quizType = Integer.parseInt(request.getParameter("quizType"));
+            } catch (Exception e) {
+                quizType = 1;
+            }
             
+            if ("add".equals(action)) {
+                Question question = new Question();
+                question.setContent(content);
+                question.setOptionA(optionA);
+                question.setOptionB(optionB);
+                question.setOptionC(optionC);
+                question.setOptionD(optionD);
+                question.setAnswer(answer);
+                question.setScore(score);
+                question.setType(type);
+                question.setQuizType(quizType);
+                questionDAO.add(question);
+                
+                if (isAjax) {
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\":true,\"message\":\"添加成功\"}");
+                } else {
+                    response.sendRedirect(request.getContextPath() + "/admin/question");
+                }
+            } else if ("update".equals(action)) {
+                Integer id = Integer.parseInt(request.getParameter("id"));
+                Question question = questionDAO.findById(id);
+                question.setContent(content);
+                question.setOptionA(optionA);
+                question.setOptionB(optionB);
+                question.setOptionC(optionC);
+                question.setOptionD(optionD);
+                question.setAnswer(answer);
+                question.setScore(score);
+                question.setType(type);
+                question.setQuizType(quizType);
+                questionDAO.update(question);
+                
+                if (isAjax) {
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\":true,\"message\":\"更新成功\"}");
+                } else {
+                    response.sendRedirect(request.getContextPath() + "/admin/question");
+                }
+            } else if ("delete".equals(action)) {
+                Integer id = Integer.parseInt(request.getParameter("id"));
+                questionDAO.delete(id);
+                
+                if (isAjax) {
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\":true,\"message\":\"删除成功\"}");
+                } else {
+                    response.sendRedirect(request.getContextPath() + "/admin/question");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
             if (isAjax) {
                 response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"success\":true,\"message\":\"更新成功\"}");
+                response.getWriter().write("{\"success\":false,\"message\":\"操作失败: " + e.getMessage() + "\"}");
             } else {
                 response.sendRedirect(request.getContextPath() + "/admin/question");
             }

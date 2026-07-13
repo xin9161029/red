@@ -8,6 +8,10 @@ public class Story {
     private String content;
     private String heroName;
     private String image;
+    private String category;
+    private Integer viewCount;
+    private Integer status;
+    private Integer isTop;
     private Date createTime;
 
     public Story() {}
@@ -50,6 +54,38 @@ public class Story {
 
     public void setImage(String image) {
         this.image = image;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public Integer getViewCount() {
+        return viewCount;
+    }
+
+    public void setViewCount(Integer viewCount) {
+        this.viewCount = viewCount;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public Integer getIsTop() {
+        return isTop;
+    }
+
+    public void setIsTop(Integer isTop) {
+        this.isTop = isTop;
     }
 
     public Date getCreateTime() {

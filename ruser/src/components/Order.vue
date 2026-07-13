@@ -25,7 +25,7 @@
           <h2>我的订单</h2>
           <table>
             <thead>
-              <tr><th>订单编号</th><th>书籍名称</th><th>数量</th><th>总价</th><th>状态</th><th>下单时间</th></tr>
+              <tr><th>订单编号</th><th>书籍名称</th><th>数量</th><th>总价</th><th>支付方式</th><th>状态</th><th>下单时间</th></tr>
             </thead>
             <tbody>
               <tr v-for="order in page.list" :key="order.id">
@@ -33,10 +33,11 @@
                 <td>{{ order.bookName }}</td>
                 <td>{{ order.quantity }}</td>
                 <td>¥{{ order.totalPrice }}</td>
+                <td>{{ order.payMethod === 'wechat' ? '微信支付' : (order.payMethod === 'alipay' ? '支付宝' : '未知') }}</td>
                 <td>{{ order.status === 0 ? '待发货' : '已发货' }}</td>
                 <td>{{ formatTime(order.createTime) }}</td>
               </tr>
-              <tr v-if="page.list.length === 0"><td colspan="6">暂无订单</td></tr>
+              <tr v-if="page.list.length === 0"><td colspan="7">暂无订单</td></tr>
             </tbody>
           </table>
           <div class="pagination">

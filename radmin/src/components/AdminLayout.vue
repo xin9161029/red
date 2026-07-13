@@ -84,10 +84,20 @@ export default {
     }
   },
   methods: {
-    handleLogout() {
-      localStorage.removeItem('admin')
-      localStorage.removeItem('adminToken')
-      this.$router.push('/login')
+    async handleLogout() {
+      try {
+        await fetch('/api/admin/login?action=logout', {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          credentials: 'include'
+        })
+      } catch (error) {
+        console.error('退出登录失败', error)
+      } finally {
+        localStorage.removeItem('admin')
+        localStorage.removeItem('adminToken')
+        this.$router.push('/login')
+      }
     }
   }
 }

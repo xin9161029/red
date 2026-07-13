@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const instance = axios.create({
-    baseURL: '/red',
+    baseURL: '/api',
     timeout: 5000
 })
 

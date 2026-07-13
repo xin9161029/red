@@ -17,6 +17,10 @@ public class AdminMessageServlet extends HttpServlet {
 
     private MessageDAO messageDAO = new MessageDAO();
 
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doGet(request, response);
+    }
+
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String accept = request.getHeader("Accept");
         boolean isAjax = accept != null && accept.contains("application/json");

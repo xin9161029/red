@@ -79,7 +79,8 @@ export default {
     async loadProfile() {
       try {
         const res = await fetch('/api/user?action=profile', {
-          headers: { 'Accept': 'application/json' }
+          headers: { 'Accept': 'application/json' },
+          credentials: 'include'
         })
         const data = await res.json()
         this.user = data.data || { username: '', realname: '', phone: '', email: '' }
@@ -95,7 +96,8 @@ export default {
             'Content-Type': 'application/x-www-form-urlencoded',
             'Accept': 'application/json'
           },
-          body: `username=${encodeURIComponent(this.user.username)}&realname=${encodeURIComponent(this.user.realname)}&phone=${encodeURIComponent(this.user.phone)}&email=${encodeURIComponent(this.user.email)}`
+          body: `username=${encodeURIComponent(this.user.username)}&realname=${encodeURIComponent(this.user.realname)}&phone=${encodeURIComponent(this.user.phone)}&email=${encodeURIComponent(this.user.email)}`,
+          credentials: 'include'
         })
         const data = await res.json()
         if (data.success) {

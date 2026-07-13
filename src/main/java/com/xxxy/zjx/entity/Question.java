@@ -9,8 +9,23 @@ public class Question {
     private String optionD;
     private String answer;
     private Integer score;
+    private Integer type;
+    private Integer quizType;
 
     public Question() {}
+
+    public Question(Integer id, String content, String optionA, String optionB, String optionC, String optionD, String answer, Integer score, Integer type, Integer quizType) {
+        this.id = id;
+        this.content = content;
+        this.optionA = optionA;
+        this.optionB = optionB;
+        this.optionC = optionC;
+        this.optionD = optionD;
+        this.answer = answer;
+        this.score = score;
+        this.type = type;
+        this.quizType = quizType;
+    }
 
     public Integer getId() {
         return id;
@@ -74,5 +89,21 @@ public class Question {
 
     public void setScore(Integer score) {
         this.score = score;
+    }
+
+    public Integer getType() {
+        return type;
+    }
+
+    public void setType(Integer type) {
+        this.type = type;
+    }
+
+    public Integer getQuizType() {
+        return quizType;
+    }
+
+    public void setQuizType(Integer quizType) {
+        this.quizType = quizType;
     }
 }

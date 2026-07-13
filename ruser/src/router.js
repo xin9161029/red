@@ -71,6 +71,11 @@ const routes = [
         component: () => import('./components/BookDetail.vue')
     },
     {
+        path: '/cart',
+        name: 'Cart',
+        component: () => import('./components/Cart.vue')
+    },
+    {
         path: '/order',
         name: 'Order',
         component: () => import('./components/Order.vue')

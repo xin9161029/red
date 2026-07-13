@@ -73,7 +73,7 @@ public class LoginServlet extends HttpServlet {
             
             if (isAjax) {
                 response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"success\":true,\"role\":" + user.getRole() + ",\"username\":\"" + user.getUsername() + "\",\"realname\":\"" + (user.getRealname() != null ? user.getRealname() : "") + "\"}");
+                response.getWriter().write("{\"success\":true,\"id\":" + user.getId() + ",\"role\":" + user.getRole() + ",\"username\":\"" + user.getUsername() + "\",\"realname\":\"" + (user.getRealname() != null ? user.getRealname() : "") + "\"}");
             } else {
                 if (user.getRole() == 1) {
                     response.sendRedirect(request.getContextPath() + "/admin/index");

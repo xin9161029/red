@@ -14,6 +14,7 @@ public class Order {
     private Date createTime;
     private String bookName;
     private String username;
+    private String payMethod;
 
     public Order() {}
 
@@ -95,5 +96,13 @@ public class Order {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getPayMethod() {
+        return payMethod;
+    }
+
+    public void setPayMethod(String payMethod) {
+        this.payMethod = payMethod;
     }
 }

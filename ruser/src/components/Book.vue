@@ -22,10 +22,17 @@
     <div class="main">
       <div class="container">
         <div class="book-box">
-          <h2>红色书籍</h2>
+          <div class="box-header">
+            <h2>红色书籍</h2>
+            <router-link to="/cart" class="cart-link">
+              <span class="cart-icon">🛒</span>
+              <span>购物车</span>
+              <span v-if="cartCount > 0" class="cart-badge">{{ cartCount }}</span>
+            </router-link>
+          </div>
           <div class="book-list">
             <div v-for="book in page.list" :key="book.id" class="book-item" @click="goDetail(book.id)">
-              <img :src="'/api/images/' + book.image" :alt="book.name">
+              <img :src="'/images/' + book.image" :alt="book.name">
               <h3>{{ book.name }}</h3>
               <div class="author">作者：{{ book.author }}</div>
               <div class="price">¥{{ book.price }}</div>
@@ -54,15 +61,26 @@ export default {
   data() {
     return {
       page: { list: [], totalPage: 1, currentPage: 1 },
-      userInfo: {}
+      userInfo: {},
+      cartCount: 0
     }
   },
   mounted() {
     this.loadBooks(1)
     const user = localStorage.getItem('user')
     if (user) this.userInfo = JSON.parse(user)
+    this.updateCartCount()
   },
   methods: {
+    updateCartCount() {
+      const cart = localStorage.getItem('cart')
+      if (cart) {
+        const cartItems = JSON.parse(cart)
+        this.cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0)
+      } else {
+        this.cartCount = 0
+      }
+    },
     async loadBooks(pageNum) {
       try {
         const res = await fetch(`/api/book?pageNum=${pageNum}`, {
@@ -101,7 +119,12 @@ export default {
 .user-info a { color: #fff; text-decoration: none; }
 .main { padding: 30px 0; }
 .book-box { background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-.book-box h2 { color: #c0392b; margin-bottom: 30px; }
+.box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+.box-header h2 { color: #c0392b; margin: 0; }
+.cart-link { display: flex; align-items: center; gap: 5px; padding: 10px 20px; background: #c0392b; color: #fff; text-decoration: none; border-radius: 5px; font-size: 16px; }
+.cart-link:hover { background: #a93226; }
+.cart-icon { font-size: 18px; }
+.cart-badge { background: #f39c12; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
 .book-list { display: flex; flex-wrap: wrap; }
 .book-item { width: 30%; margin-right: 3.33%; margin-bottom: 30px; background: #f9f9f9; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: transform 0.3s; }
 .book-item:hover { transform: translateY(-5px); }

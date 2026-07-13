@@ -15,6 +15,7 @@ const routes = [
   { path: '/message', name: 'Message', component: () => import('../components/Message.vue') },
   { path: '/book', name: 'Book', component: () => import('../components/Book.vue') },
   { path: '/book/detail/:id', name: 'BookDetail', component: () => import('../components/BookDetail.vue') },
+  { path: '/cart', name: 'Cart', component: () => import('../components/Cart.vue') },
   { path: '/order', name: 'Order', component: () => import('../components/Order.vue') },
   { path: '/profile', name: 'Profile', component: () => import('../components/Profile.vue') },
   { path: '/changepassword', name: 'ChangePassword', component: () => import('../components/ChangePassword.vue') }

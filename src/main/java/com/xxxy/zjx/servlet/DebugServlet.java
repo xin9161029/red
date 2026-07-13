@@ -48,6 +48,47 @@ public class DebugServlet extends HttpServlet {
                 sb.append("}");
                 first = false;
             }
+            sb.append("],");
+            DBUtil.close(pstmt, rs);
+            
+            pstmt = conn.prepareStatement("SHOW COLUMNS FROM question");
+            rs = pstmt.executeQuery();
+            sb.append("\"questionColumns\":[");
+            first = true;
+            while (rs.next()) {
+                if (!first) sb.append(",");
+                sb.append("{\"field\":\"").append(rs.getString("Field")).append("\",\"type\":\"").append(rs.getString("Type")).append("\"}");
+                first = false;
+            }
+            sb.append("],");
+            DBUtil.close(pstmt, rs);
+            
+            pstmt = conn.prepareStatement("SELECT COUNT(*) FROM question");
+            rs = pstmt.executeQuery();
+            if (rs.next()) {
+                sb.append("\"questionCount\":").append(rs.getInt(1)).append(",");
+            }
+            DBUtil.close(pstmt, rs);
+            
+            pstmt = conn.prepareStatement("SELECT * FROM question LIMIT 3");
+            rs = pstmt.executeQuery();
+            sb.append("\"questions\":[");
+            first = true;
+            while (rs.next()) {
+                if (!first) sb.append(",");
+                sb.append("{");
+                sb.append("\"id\":").append(rs.getInt("id")).append(",");
+                sb.append("\"content\":\"").append(rs.getString("content") != null ? rs.getString("content").substring(0, Math.min(50, rs.getString("content").length())) : "").append("\",");
+                sb.append("\"answer\":\"").append(rs.getString("answer")).append("\",");
+                sb.append("\"score\":").append(rs.getInt("score"));
+                try {
+                    sb.append(",\"type\":").append(rs.getInt("type"));
+                } catch (SQLException e) {
+                    sb.append(",\"type\":\"NOT_FOUND\"");
+                }
+                sb.append("}");
+                first = false;
+            }
             sb.append("]");
             DBUtil.close(pstmt, rs);
             DBUtil.close(conn);

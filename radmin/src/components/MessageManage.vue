@@ -1,52 +1,36 @@
 <template>
-  <div class="admin-container">
-    <div class="sidebar">
-      <div class="logo">管理后台</div>
-      <div class="menu">
-        <router-link to="/user">用户管理</router-link>
-        <router-link to="/news">新闻管理</router-link>
-        <router-link to="/story">故事管理</router-link>
-        <router-link to="/message">留言管理</router-link>
-        <router-link to="/book">书籍管理</router-link>
-        <router-link to="/order">订单管理</router-link>
-        <router-link to="/question">题库管理</router-link>
-      </div>
-      <a href="#" @click="handleLogout" class="logout">退出登录</a>
-    </div>
-    <div class="main">
-      <div class="header">留言管理</div>
-      <div class="content">
-        <div v-if="success" class="success">{{ success }}</div>
-        <div v-if="error" class="error">{{ error }}</div>
-        <table>
-          <thead>
-            <tr><th>ID</th><th>用户名</th><th>内容</th><th>状态</th><th>提交时间</th><th>操作</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="msg in page.list" :key="msg.id">
-              <td>{{ msg.id }}</td>
-              <td>{{ msg.username }}</td>
-              <td>{{ msg.content }}</td>
-              <td>{{ msg.status === 0 ? '待审核' : '已通过' }}</td>
-              <td>{{ msg.createTime }}</td>
-              <td>
-                <button v-if="msg.status === 0" @click="approveMsg(msg.id)">通过</button>
-                <button @click="deleteMsg(msg.id)">删除</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="pagination">
-          <button v-if="page.hasPreviousPage" @click="changePage(page.currentPage - 1)">上一页</button>
-          <span v-for="i in page.totalPage" :key="i" :class="{ active: i === page.currentPage }" @click="changePage(i)">{{ i }}</span>
-          <button v-if="page.hasNextPage" @click="changePage(page.currentPage + 1)">下一页</button>
-        </div>
-      </div>
+  <div class="content">
+    <div v-if="success" class="success">{{ success }}</div>
+    <div v-if="error" class="error">{{ error }}</div>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>用户名</th><th>内容</th><th>状态</th><th>提交时间</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="msg in page.list" :key="msg.id">
+          <td>{{ msg.id }}</td>
+          <td>{{ msg.username }}</td>
+          <td>{{ msg.content }}</td>
+          <td>{{ msg.status === 0 ? '待审核' : '已通过' }}</td>
+          <td>{{ msg.createTime }}</td>
+          <td>
+            <button v-if="msg.status === 0" @click="approveMsg(msg.id)">通过</button>
+            <button @click="deleteMsg(msg.id)">删除</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination">
+      <button v-if="page.hasPreviousPage" @click="changePage(page.currentPage - 1)">上一页</button>
+      <span v-for="i in page.totalPage" :key="i" :class="{ active: i === page.currentPage }" @click="changePage(i)">{{ i }}</span>
+      <button v-if="page.hasNextPage" @click="changePage(page.currentPage + 1)">下一页</button>
     </div>
   </div>
 </template>
 
 <script>
+import { authFetch } from '../auth'
+
 export default {
   name: 'MessageManage',
   data() {
@@ -62,9 +46,7 @@ export default {
   methods: {
     async loadMessages(pageNum) {
       try {
-        const res = await fetch(`/api/admin/message?pageNum=${pageNum}`, {
-          headers: { 'Accept': 'application/json' }
-        })
+        const res = await authFetch(`/api/admin/message?pageNum=${pageNum}`)
         const data = await res.json()
         if (data.success) {
           this.page = { 
@@ -79,9 +61,8 @@ export default {
     },
     async approveMsg(id) {
       try {
-        const res = await fetch(`/api/admin/message?action=audit&id=${id}&status=1`, {
-          method: 'POST',
-          headers: { 'Accept': 'application/json' }
+        const res = await authFetch(`/api/admin/message?action=audit&id=${id}&status=1`, {
+          method: 'POST'
         })
         const data = await res.json()
         if (data.success) {
@@ -97,9 +78,8 @@ export default {
     async deleteMsg(id) {
       if (!confirm('确定删除该留言吗？')) return
       try {
-        const res = await fetch(`/api/admin/message?action=delete&id=${id}`, {
-          method: 'POST',
-          headers: { 'Accept': 'application/json' }
+        const res = await authFetch(`/api/admin/message?action=delete&id=${id}`, {
+          method: 'POST'
         })
         const data = await res.json()
         if (data.success) {
@@ -114,25 +94,12 @@ export default {
     },
     changePage(pageNum) {
       this.loadMessages(pageNum)
-    },
-    handleLogout() {
-      localStorage.removeItem('admin')
-      this.$router.push('/login')
     }
   }
 }
 </script>
 
 <style scoped>
-.admin-container { display: flex; min-height: 100vh; }
-.sidebar { width: 250px; background: #2c3e50; color: #fff; padding: 20px; }
-.logo { font-size: 24px; font-weight: bold; margin-bottom: 30px; text-align: center; }
-.menu { display: flex; flex-direction: column; gap: 10px; }
-.menu a { padding: 15px; background: #34495e; border-radius: 5px; text-decoration: none; color: #fff; }
-.menu a:hover { background: #c0392b; }
-.logout { display: block; margin-top: 50px; text-align: center; color: #fff; text-decoration: none; padding: 15px; background: #e74c3c; border-radius: 5px; }
-.main { flex: 1; background: #f5f5f5; }
-.header { background: #fff; padding: 20px 30px; font-size: 18px; font-weight: bold; }
 .content { padding: 30px; }
 .success { color: #27ae60; margin-bottom: 15px; }
 .error { color: #c0392b; margin-bottom: 15px; }

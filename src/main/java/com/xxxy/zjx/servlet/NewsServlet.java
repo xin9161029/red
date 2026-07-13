@@ -24,11 +24,12 @@ public class NewsServlet extends HttpServlet {
         String action = request.getParameter("action");
         if ("detail".equals(action)) {
             Integer id = Integer.parseInt(request.getParameter("id"));
+            newsDAO.updateViewCount(id);
             News news = newsDAO.findById(id);
             
             if (isAjax) {
                 response.setContentType("application/json;charset=UTF-8");
-                response.getWriter().write("{\"success\":true,\"data\":{\"id\":" + news.getId() + ",\"title\":\"" + news.getTitle() + "\",\"content\":\"" + escapeJson(news.getContent()) + "\",\"image\":\"" + (news.getImage() != null ? news.getImage() : "") + "\",\"createTime\":\"" + news.getCreateTime() + "\"}}");
+                response.getWriter().write("{\"success\":true,\"data\":{\"id\":" + news.getId() + ",\"title\":\"" + news.getTitle() + "\",\"content\":\"" + escapeJson(news.getContent()) + "\",\"author\":\"" + (news.getAuthor() != null ? news.getAuthor() : "") + "\",\"image\":\"" + (news.getImage() != null ? news.getImage() : "") + "\",\"images\":\"" + (news.getImages() != null ? news.getImages() : "") + "\",\"status\":" + news.getStatus() + ",\"viewCount\":" + (news.getViewCount() != null ? news.getViewCount() : 0) + ",\"createTime\":\"" + news.getCreateTime() + "\"}}");
             } else {
                 request.setAttribute("news", news);
                 request.getRequestDispatcher("/news_detail.jsp").forward(request, response);
@@ -40,7 +41,14 @@ public class NewsServlet extends HttpServlet {
             } catch (NumberFormatException e) {
                 pageNum = 1;
             }
-            PageUtil<News> page = newsDAO.findByPage(pageNum, 5);
+            
+            String keyword = request.getParameter("keyword");
+            PageUtil<News> page;
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                page = newsDAO.search(keyword, pageNum, 6);
+            } else {
+                page = newsDAO.findByPage(pageNum, 6);
+            }
             
             if (isAjax) {
                 response.setContentType("application/json;charset=UTF-8");
@@ -48,7 +56,7 @@ public class NewsServlet extends HttpServlet {
                 List<News> list = page.getList();
                 for (int i = 0; i < list.size(); i++) {
                     News news = list.get(i);
-                    sb.append("{\"id\":").append(news.getId()).append(",\"title\":\"").append(news.getTitle()).append("\",\"content\":\"").append(escapeJson(news.getContent())).append("\",\"image\":\"").append(news.getImage() != null ? news.getImage() : "").append("\",\"createTime\":\"").append(news.getCreateTime()).append("\"}");
+                    sb.append("{\"id\":").append(news.getId()).append(",\"title\":\"").append(news.getTitle()).append("\",\"content\":\"").append(escapeJson(news.getContent())).append("\",\"author\":\"").append(news.getAuthor() != null ? news.getAuthor() : "").append("\",\"image\":\"").append(news.getImage() != null ? news.getImage() : "").append("\",\"images\":\"").append(news.getImages() != null ? news.getImages() : "").append("\",\"status\":").append(news.getStatus()).append(",\"viewCount\":").append(news.getViewCount() != null ? news.getViewCount() : 0).append(",\"createTime\":\"").append(news.getCreateTime()).append("\"}");
                     if (i < list.size() - 1) sb.append(",");
                 }
                 sb.append("],\"totalPage\":").append(page.getTotalPage()).append(",\"currentPage\":").append(page.getCurrentPage()).append("}}");

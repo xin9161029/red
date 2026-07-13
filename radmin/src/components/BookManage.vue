@@ -1,83 +1,93 @@
 <template>
-  <div class="admin-container">
-    <div class="sidebar">
-      <div class="logo">管理后台</div>
-      <div class="menu">
-        <router-link to="/user">用户管理</router-link>
-        <router-link to="/news">新闻管理</router-link>
-        <router-link to="/story">故事管理</router-link>
-        <router-link to="/message">留言管理</router-link>
-        <router-link to="/book">书籍管理</router-link>
-        <router-link to="/order">订单管理</router-link>
-        <router-link to="/question">题库管理</router-link>
-      </div>
-      <a href="#" @click="handleLogout" class="logout">退出登录</a>
+  <div class="content">
+    <div v-if="success" class="success">{{ success }}</div>
+    <div v-if="error" class="error">{{ error }}</div>
+    <div class="add-form">
+      <h3>{{ book.id ? '编辑书籍' : '添加书籍' }}</h3>
+
+      <form @submit.prevent="console.log('FORM SUBMIT triggered'); book.id ? handleUpdate() : handleAdd()">
+
+        <div class="form-group">
+          <label>书名</label>
+          <input v-model="book.name" type="text" required>
+        </div>
+        <div class="form-group">
+          <label>作者</label>
+          <input v-model="book.author" type="text" required>
+        </div>
+        <div class="form-group">
+          <label>价格</label>
+          <input v-model="book.price" type="number" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>库存</label>
+          <input v-model="book.stock" type="number" required>
+        </div>
+        <div class="form-group">
+          <label>描述</label>
+          <textarea v-model="book.description"></textarea>
+        </div>
+        <div class="form-group">
+          <label>封面图片</label>
+          <input type="file" accept="image/*" @change="handleImageUpload">
+          <div v-if="book.image" class="image-preview">
+            <img :src="'/api/images/' + book.image" :alt="book.name">
+            <button type="button" @click="removeImage">移除图片</button>
+          </div>
+        </div>
+        <button type="submit" class="btn" @click="console.log('BUTTON CLICKED')">{{ book.id ? '保存修改' : '添加' }}</button>
+        <button type="button" class="btn btn-cancel" @click="cancelEdit">取消</button>
+      </form>
     </div>
-    <div class="main">
-      <div class="header">书籍管理</div>
-      <div class="content">
-        <div v-if="success" class="success">{{ success }}</div>
-        <div v-if="error" class="error">{{ error }}</div>
-        <div class="add-form">
-          <h3>添加书籍</h3>
-          <form @submit.prevent="handleAdd">
-            <div class="form-group">
-              <label>书名</label>
-              <input v-model="book.name" type="text" required>
-            </div>
-            <div class="form-group">
-              <label>作者</label>
-              <input v-model="book.author" type="text" required>
-            </div>
-            <div class="form-group">
-              <label>价格</label>
-              <input v-model="book.price" type="number" step="0.01" required>
-            </div>
-            <div class="form-group">
-              <label>库存</label>
-              <input v-model="book.stock" type="number" required>
-            </div>
-            <div class="form-group">
-              <label>描述</label>
-              <textarea v-model="book.description"></textarea>
-            </div>
-            <button type="submit" class="btn">添加</button>
-          </form>
-        </div>
-        <table>
-          <thead>
-            <tr><th>ID</th><th>书名</th><th>作者</th><th>价格</th><th>库存</th><th>操作</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="book in page.list" :key="book.id">
-              <td>{{ book.id }}</td>
-              <td>{{ book.name }}</td>
-              <td>{{ book.author }}</td>
-              <td>¥{{ book.price }}</td>
-              <td>{{ book.stock }}</td>
-              <td>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>封面</th><th>书名</th><th>作者</th><th>价格</th><th>库存</th><th>销量</th><th>状态</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="book in page.list" :key="book.id">
+            <td>{{ book.id }}</td>
+            <td>
+              <img v-if="book.image" :src="'/api/images/' + book.image" :alt="book.name" class="thumb">
+              <span v-else>无图片</span>
+            </td>
+            <td>{{ book.name }}</td>
+            <td>{{ book.author }}</td>
+            <td>¥{{ book.price }}</td>
+            <td>{{ book.stock }}</td>
+            <td>{{ book.sales }}</td>
+            <td>
+              <span :class="'status-badge status-' + (book.status === 1 ? '上架' : '下架')">
+                {{ book.status === 1 ? '上架' : '下架' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
                 <button @click="editBook(book)">编辑</button>
+                <button @click="toggleStatus(book)">{{ book.status === 1 ? '下架' : '上架' }}</button>
                 <button @click="deleteBook(book.id)">删除</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="pagination">
-          <button v-if="page.hasPreviousPage" @click="changePage(page.currentPage - 1)">上一页</button>
-          <span v-for="i in page.totalPage" :key="i" :class="{ active: i === page.currentPage }" @click="changePage(i)">{{ i }}</span>
-          <button v-if="page.hasNextPage" @click="changePage(page.currentPage + 1)">下一页</button>
-        </div>
-      </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <button v-if="page.hasPreviousPage" @click="changePage(page.currentPage - 1)">上一页</button>
+      <span v-for="i in page.totalPage" :key="i" :class="{ active: i === page.currentPage }" @click="changePage(i)">{{ i }}</span>
+      <button v-if="page.hasNextPage" @click="changePage(page.currentPage + 1)">下一页</button>
     </div>
   </div>
 </template>
 
 <script>
+import { authFetch } from '../auth'
+
 export default {
   name: 'BookManage',
   data() {
     return {
-      book: { name: '', author: '', price: 0, stock: 0, description: '' },
+      book: { id: null, name: '', author: '', price: 0, stock: 0, description: '', image: '', status: 1 },
       page: { list: [], totalPage: 1, currentPage: 1 },
       success: '',
       error: ''
@@ -89,10 +99,10 @@ export default {
   methods: {
     async loadBooks(pageNum) {
       try {
-        const res = await fetch(`/api/admin/book?pageNum=${pageNum}`, {
-          headers: { 'Accept': 'application/json' }
-        })
-        const data = await res.json()
+        const res = await authFetch(`/api/admin/book?pageNum=${pageNum}`)
+        const text = await res.text()
+        console.log('raw response:', text)
+        const data = JSON.parse(text)
         if (data.success) {
           this.page = { 
             list: data.page?.list || [], 
@@ -104,20 +114,45 @@ export default {
         console.error('加载书籍失败', error)
       }
     },
-    async handleAdd() {
+    async handleImageUpload(event) {
+      const file = event.target.files[0]
+      if (!file) return
+      
       try {
-        const res = await fetch('/api/admin/book', {
+        const formData = new FormData()
+        formData.append('file', file)
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'Authorization': localStorage.getItem('adminToken') || '' },
+          body: formData
+        })
+        const data = await res.json()
+        if (data.success) {
+          this.book.image = data.fileName
+        } else {
+          this.error = data.message || '上传失败'
+        }
+      } catch (error) {
+        this.error = '上传失败'
+      }
+    },
+    removeImage() {
+      this.book.image = ''
+    },
+      async handleAdd() {
+        console.log('handleAdd called, book:', JSON.stringify(this.book))
+        try {
+        const res = await authFetch('/api/admin/book', {
           method: 'POST',
           headers: { 
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'Accept': 'application/json'
+            'Content-Type': 'application/x-www-form-urlencoded'
           },
-          body: `action=add&name=${encodeURIComponent(this.book.name)}&author=${encodeURIComponent(this.book.author)}&price=${this.book.price}&stock=${this.book.stock}&description=${encodeURIComponent(this.book.description)}&status=1`
+          body: `action=add&name=${encodeURIComponent(this.book.name)}&author=${encodeURIComponent(this.book.author)}&price=${this.book.price}&stock=${this.book.stock}&description=${encodeURIComponent(this.book.description)}&image=${encodeURIComponent(this.book.image || '')}&status=${this.book.status}`
         })
         const data = await res.json()
         if (data.success) {
           this.success = data.message || '添加成功'
-          this.book = { name: '', author: '', price: 0, stock: 0, description: '' }
+          this.book = { id: null, name: '', author: '', price: 0, stock: 0, description: '', image: '', status: 1 }
           this.loadBooks(1)
         } else {
           this.error = data.message || '添加失败'
@@ -129,12 +164,56 @@ export default {
     editBook(book) {
       this.book = { ...book }
     },
+    cancelEdit() {
+      this.book = { id: null, name: '', author: '', price: 0, stock: 0, description: '', image: '', status: 1 }
+    },
+    async handleUpdate() {
+      try {
+        const res = await authFetch('/api/admin/book', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/x-www-form-urlencoded'
+          },
+          body: `action=update&id=${this.book.id}&name=${encodeURIComponent(this.book.name)}&author=${encodeURIComponent(this.book.author)}&price=${this.book.price}&stock=${this.book.stock}&sales=${this.book.sales || 0}&description=${encodeURIComponent(this.book.description)}&image=${encodeURIComponent(this.book.image || '')}&status=${this.book.status}`
+        })
+        const data = await res.json()
+        if (data.success) {
+          this.success = data.message || '更新成功'
+          this.book = { id: null, name: '', author: '', price: 0, stock: 0, description: '', image: '', status: 1 }
+          this.loadBooks(1)
+        } else {
+          this.error = data.message || '更新失败'
+        }
+      } catch (error) {
+        this.error = '更新失败'
+      }
+    },
+    async toggleStatus(book) {
+      try {
+        const newStatus = book.status === 1 ? 0 : 1
+        const res = await authFetch('/api/admin/book', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/x-www-form-urlencoded'
+          },
+          body: `action=update&id=${book.id}&name=${encodeURIComponent(book.name)}&author=${encodeURIComponent(book.author)}&price=${book.price}&stock=${book.stock}&sales=${book.sales || 0}&description=${encodeURIComponent(book.description)}&image=${encodeURIComponent(book.image || '')}&status=${newStatus}`
+        })
+        const data = await res.json()
+        if (data.success) {
+          this.success = newStatus === 1 ? '上架成功' : '下架成功'
+          this.loadBooks(1)
+        } else {
+          this.error = data.message || '操作失败'
+        }
+      } catch (error) {
+        this.error = '操作失败'
+      }
+    },
     async deleteBook(id) {
       if (!confirm('确定删除该书吗？')) return
       try {
-        const res = await fetch(`/api/admin/book?action=delete&id=${id}`, {
-          method: 'POST',
-          headers: { 'Accept': 'application/json' }
+        const res = await authFetch(`/api/admin/book?action=delete&id=${id}`, {
+          method: 'POST'
         })
         const data = await res.json()
         if (data.success) {
@@ -149,45 +228,249 @@ export default {
     },
     changePage(pageNum) {
       this.loadBooks(pageNum)
-    },
-    handleLogout() {
-      localStorage.removeItem('admin')
-      this.$router.push('/login')
     }
   }
 }
 </script>
 
 <style scoped>
-.admin-container { display: flex; min-height: 100vh; }
-.sidebar { width: 250px; background: #2c3e50; color: #fff; padding: 20px; }
-.logo { font-size: 24px; font-weight: bold; margin-bottom: 30px; text-align: center; }
-.menu { display: flex; flex-direction: column; gap: 10px; }
-.menu a { padding: 15px; background: #34495e; border-radius: 5px; text-decoration: none; color: #fff; }
-.menu a:hover { background: #c0392b; }
-.logout { display: block; margin-top: 50px; text-align: center; color: #fff; text-decoration: none; padding: 15px; background: #e74c3c; border-radius: 5px; }
-.main { flex: 1; background: #f5f5f5; }
-.header { background: #fff; padding: 20px 30px; font-size: 18px; font-weight: bold; }
-.content { padding: 30px; }
-.success { color: #27ae60; margin-bottom: 15px; }
-.error { color: #c0392b; margin-bottom: 15px; }
-.add-form { background: #fff; padding: 30px; border-radius: 10px; margin-bottom: 30px; }
-.add-form h3 { margin-bottom: 20px; }
-.form-group { margin-bottom: 20px; }
-.form-group label { display: block; margin-bottom: 8px; font-weight: bold; }
-.form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
-.form-group textarea { height: 100px; resize: none; }
-.btn { padding: 12px 30px; background: #c0392b; color: #fff; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
-.btn:hover { background: #a93226; }
-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; }
-th, td { padding: 15px; text-align: center; border-bottom: 1px solid #ddd; }
-th { background: #f9f9f9; }
-td button { padding: 5px 15px; background: #3498db; color: #fff; border: none; border-radius: 3px; cursor: pointer; margin-right: 5px; }
-td button:last-child { background: #e74c3c; }
-td button:hover { opacity: 0.8; }
-.pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; }
-.pagination button { padding: 8px 16px; border: 1px solid #ddd; border-radius: 5px; cursor: pointer; background: #fff; }
-.pagination button:hover { background: #c0392b; color: #fff; border-color: #c0392b; }
-.pagination span { padding: 8px 16px; cursor: pointer; }
-.pagination span.active { background: #c0392b; color: #fff; border-radius: 5px; }
+.content {
+  padding: 35px;
+}
+.success {
+  color: #27ae60;
+  margin-bottom: 15px;
+  padding: 12px 18px;
+  background: rgba(39,174,96,0.1);
+  border-radius: 8px;
+  border-left: 4px solid #27ae60;
+}
+.error {
+  color: #c0392b;
+  margin-bottom: 15px;
+  padding: 12px 18px;
+  background: rgba(192,57,43,0.1);
+  border-radius: 8px;
+  border-left: 4px solid #c0392b;
+}
+.add-form {
+  background: #fff;
+  padding: 35px;
+  border-radius: 16px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+.add-form h3 {
+  margin-bottom: 25px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #2c3e50;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 15px;
+}
+.form-group {
+  margin-bottom: 22px;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+}
+.form-group input, .form-group textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+.form-group input:focus, .form-group textarea:focus {
+  outline: none;
+  border-color: #DC143C;
+  box-shadow: 0 0 0 3px rgba(220,20,60,0.1);
+}
+.form-group textarea {
+  height: 120px;
+  resize: none;
+}
+.image-preview {
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.image-preview img {
+  width: 140px;
+  height: 180px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.image-preview button {
+  padding: 10px 20px;
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+.image-preview button:hover {
+  background: #c0392b;
+}
+.btn {
+  padding: 14px 35px;
+  background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-right: 15px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(220,20,60,0.3);
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(220,20,60,0.4);
+}
+.btn-cancel {
+  background: #95a5a6;
+  box-shadow: none;
+}
+.btn-cancel:hover {
+  background: #7f8c8d;
+  transform: translateY(0);
+}
+.table-container {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  padding: 18px 15px;
+  text-align: center;
+  background: linear-gradient(135deg, #f8f9fa 0%, #f0f2f5 100%);
+  color: #555;
+  font-weight: 600;
+  font-size: 14px;
+  position: sticky;
+  top: 0;
+}
+td {
+  padding: 16px 15px;
+  text-align: center;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.3s ease;
+}
+tbody tr:hover td {
+  background: #fafafa;
+}
+.thumb {
+  width: 55px;
+  height: 75px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.status-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.status-上架 {
+  background: rgba(39,174,96,0.15);
+  color: #27ae60;
+}
+.status-下架 {
+  background: rgba(192,57,43,0.15);
+  color: #c0392b;
+}
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.action-buttons button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+.action-buttons button:nth-child(1) {
+  background: #3498db;
+  color: #fff;
+}
+.action-buttons button:nth-child(1):hover {
+  background: #2980b9;
+}
+.action-buttons button:nth-child(2) {
+  background: #f39c12;
+  color: #fff;
+}
+.action-buttons button:nth-child(2):hover {
+  background: #e67e22;
+}
+.action-buttons button:nth-child(3) {
+  background: #e74c3c;
+  color: #fff;
+}
+.action-buttons button:nth-child(3):hover {
+  background: #c0392b;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 35px;
+  padding: 20px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+.pagination button {
+  padding: 10px 18px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #fff;
+  color: #555;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+.pagination button:hover {
+  background: #DC143C;
+  color: #fff;
+  border-color: #DC143C;
+}
+.pagination span {
+  padding: 10px 18px;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #555;
+  transition: all 0.3s ease;
+}
+.pagination span:hover {
+  background: #f0f0f0;
+}
+.pagination span.active {
+  background: #DC143C;
+  color: #fff;
+}
 </style>

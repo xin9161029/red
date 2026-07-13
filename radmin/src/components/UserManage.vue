@@ -1,50 +1,34 @@
 <template>
-  <div class="admin-container">
-    <div class="sidebar">
-      <div class="logo">管理后台</div>
-      <div class="menu">
-        <router-link to="/user">用户管理</router-link>
-        <router-link to="/news">新闻管理</router-link>
-        <router-link to="/story">故事管理</router-link>
-        <router-link to="/message">留言管理</router-link>
-        <router-link to="/book">书籍管理</router-link>
-        <router-link to="/order">订单管理</router-link>
-        <router-link to="/question">题库管理</router-link>
-      </div>
-      <a href="#" @click="handleLogout" class="logout">退出登录</a>
-    </div>
-    <div class="main">
-      <div class="header">用户管理</div>
-      <div class="content">
-        <div v-if="success" class="success">{{ success }}</div>
-        <div v-if="error" class="error">{{ error }}</div>
-        <table>
-          <thead>
-            <tr><th>ID</th><th>用户名</th><th>真实姓名</th><th>手机号</th><th>邮箱</th><th>注册时间</th><th>操作</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="user in page.list" :key="user.id">
-              <td>{{ user.id }}</td>
-              <td>{{ user.username }}</td>
-              <td>{{ user.realname }}</td>
-              <td>{{ user.phone }}</td>
-              <td>{{ user.email }}</td>
-              <td>{{ user.createTime }}</td>
-              <td><button @click="deleteUser(user.id)">删除</button></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="pagination">
-          <button v-if="page.hasPreviousPage" @click="changePage(page.currentPage - 1)">上一页</button>
-          <span v-for="i in page.totalPage" :key="i" :class="{ active: i === page.currentPage }" @click="changePage(i)">{{ i }}</span>
-          <button v-if="page.hasNextPage" @click="changePage(page.currentPage + 1)">下一页</button>
-        </div>
-      </div>
+  <div class="content">
+    <div v-if="success" class="success">{{ success }}</div>
+    <div v-if="error" class="error">{{ error }}</div>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>用户名</th><th>真实姓名</th><th>手机号</th><th>邮箱</th><th>注册时间</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="user in page.list" :key="user.id">
+          <td>{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.realname }}</td>
+          <td>{{ user.phone }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.createTime }}</td>
+          <td><button @click="deleteUser(user.id)">删除</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination">
+      <button v-if="page.hasPreviousPage" @click="changePage(page.currentPage - 1)">上一页</button>
+      <span v-for="i in page.totalPage" :key="i" :class="{ active: i === page.currentPage }" @click="changePage(i)">{{ i }}</span>
+      <button v-if="page.hasNextPage" @click="changePage(page.currentPage + 1)">下一页</button>
     </div>
   </div>
 </template>
 
 <script>
+import { authFetch } from '../auth'
+
 export default {
   name: 'UserManage',
   data() {
@@ -60,9 +44,7 @@ export default {
   methods: {
     async loadUsers(pageNum) {
       try {
-        const res = await fetch('/api/admin/user', {
-          headers: { 'Accept': 'application/json' }
-        })
+        const res = await authFetch('/api/admin/user')
         const data = await res.json()
         this.page = { list: data.list || [], totalPage: 1, currentPage: pageNum }
       } catch (error) {
@@ -72,11 +54,10 @@ export default {
     async deleteUser(id) {
       if (!confirm('确定删除该用户吗？')) return
       try {
-        const res = await fetch('/api/admin/user', {
+        const res = await authFetch('/api/admin/user', {
           method: 'POST',
           headers: { 
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'Accept': 'application/json'
+            'Content-Type': 'application/x-www-form-urlencoded'
           },
           body: `action=delete&id=${id}`
         })
@@ -93,25 +74,12 @@ export default {
     },
     changePage(pageNum) {
       this.loadUsers(pageNum)
-    },
-    handleLogout() {
-      localStorage.removeItem('admin')
-      this.$router.push('/login')
     }
   }
 }
 </script>
 
 <style scoped>
-.admin-container { display: flex; min-height: 100vh; }
-.sidebar { width: 250px; background: #2c3e50; color: #fff; padding: 20px; }
-.logo { font-size: 24px; font-weight: bold; margin-bottom: 30px; text-align: center; }
-.menu { display: flex; flex-direction: column; gap: 10px; }
-.menu a { padding: 15px; background: #34495e; border-radius: 5px; text-decoration: none; color: #fff; }
-.menu a:hover { background: #c0392b; }
-.logout { display: block; margin-top: 50px; text-align: center; color: #fff; text-decoration: none; padding: 15px; background: #e74c3c; border-radius: 5px; }
-.main { flex: 1; background: #f5f5f5; }
-.header { background: #fff; padding: 20px 30px; font-size: 18px; font-weight: bold; }
 .content { padding: 30px; }
 .success { color: #27ae60; margin-bottom: 15px; }
 .error { color: #c0392b; margin-bottom: 15px; }

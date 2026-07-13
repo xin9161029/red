@@ -11,6 +11,8 @@ public class AnswerRecord {
     private Integer score;
     private Date createTime;
     private String questionContent;
+    private Integer quizType;
+    private String batchId;
 
     public AnswerRecord() {}
 
@@ -76,5 +78,21 @@ public class AnswerRecord {
 
     public void setQuestionContent(String questionContent) {
         this.questionContent = questionContent;
+    }
+
+    public Integer getQuizType() {
+        return quizType;
+    }
+
+    public void setQuizType(Integer quizType) {
+        this.quizType = quizType;
+    }
+
+    public String getBatchId() {
+        return batchId;
+    }
+
+    public void setBatchId(String batchId) {
+        this.batchId = batchId;
     }
 }

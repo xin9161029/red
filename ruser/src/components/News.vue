@@ -24,9 +24,17 @@
           <h2>红色新闻</h2>
           <div class="news-list">
             <div v-for="news in page.list" :key="news.id" class="news-item" @click="goDetail(news.id)">
-              <h3>{{ news.title }}</h3>
-              <p>{{ news.content }}</p>
-              <span class="more">查看详情 ></span>
+              <div v-if="news.image" class="news-image">
+                <img :src="getImageUrl(news.image)" :alt="news.title" />
+              </div>
+              <div class="news-content">
+                <h3>{{ news.title }}</h3>
+                <p>{{ news.content }}</p>
+                <div class="news-footer">
+                  <span class="views">浏览量：{{ news.viewCount || 0 }}</span>
+                </div>
+                <span class="more">查看详情 ></span>
+              </div>
             </div>
           </div>
           <div class="pagination">
@@ -77,6 +85,10 @@ export default {
     changePage(pageNum) {
       this.loadData(pageNum)
     },
+    getImageUrl(image) {
+      if (!image) return ''
+      return `/images/${image}`
+    },
     handleLogout() {
       localStorage.removeItem('user')
       this.$router.push('/login')
@@ -99,12 +111,17 @@ export default {
 .main { padding: 30px 0; }
 .section { background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
 .section h2 { color: #c0392b; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #c0392b; }
-.news-list { display: flex; flex-wrap: wrap; }
-.news-item { width: 30%; margin-right: 3.33%; margin-bottom: 20px; background: #f9f9f9; padding: 20px; border-radius: 8px; cursor: pointer; transition: transform 0.3s; }
-.news-item:hover { transform: translateY(-5px); }
-.news-item h3 { color: #c0392b; margin-bottom: 10px; font-size: 16px; }
-.news-item p { color: #666; font-size: 14px; line-height: 1.6; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.more { color: #c0392b; font-size: 14px; }
+.news-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+.news-item { background: #fff; padding: 20px; border-radius: 12px; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+.news-item:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+.news-image { width: 100%; height: 180px; margin-bottom: 15px; background: #f5f5f5; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.news-image img { width: 100%; height: 100%; object-fit: cover; }
+.news-content { flex: 1; display: flex; flex-direction: column; }
+.news-content h3 { color: #2c3e50; margin-bottom: 10px; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.news-content p { color: #666; font-size: 13px; line-height: 1.6; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.news-footer { margin-bottom: 12px; }
+.news-footer .views { color: #999; font-size: 12px; }
+.more { color: #DC143C; font-size: 14px; margin-top: auto; font-weight: 500; text-align: right; }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; }
 .pagination button { padding: 8px 16px; border: 1px solid #ddd; border-radius: 5px; cursor: pointer; background: #fff; }
 .pagination button:hover { background: #c0392b; color: #fff; border-color: #c0392b; }

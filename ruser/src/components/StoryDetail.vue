@@ -21,8 +21,18 @@
     <div class="main">
       <div class="container">
         <div class="detail-box">
-          <h1>{{ story.title }}</h1>
-          <div class="meta">英雄：{{ story.heroName }} | {{ formatTime(story.createTime) }}</div>
+          <div class="hero-section">
+            <img :src="getImageUrl(story.image)" :alt="story.heroName" class="hero-image" />
+            <div class="hero-info">
+              <h1>{{ story.title }}</h1>
+              <p class="hero-name">英雄：{{ story.heroName }}</p>
+              <div class="meta">
+                <span>{{ story.category }}</span>
+                <span>浏览量：{{ story.viewCount }}</span>
+                <span>{{ formatTime(story.createTime) }}</span>
+              </div>
+            </div>
+          </div>
           <div class="content">{{ story.content }}</div>
           <router-link to="/story" class="back">返回列表</router-link>
         </div>
@@ -62,6 +72,10 @@ export default {
         console.error('加载故事详情失败', error)
       }
     },
+    getImageUrl(image) {
+      if (!image) return '/images/1.png'
+      return `/images/${image}`
+    },
     formatTime(time) {
       if (!time) return ''
       return new Date(time).toLocaleString()
@@ -87,8 +101,13 @@ export default {
 .user-info a { color: #fff; text-decoration: none; }
 .main { padding: 30px 0; }
 .detail-box { background: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-.detail-box h1 { color: #c0392b; margin-bottom: 20px; font-size: 28px; }
-.meta { color: #999; font-size: 14px; margin-bottom: 30px; }
+.hero-section { display: flex; gap: 30px; margin-bottom: 30px; }
+.hero-image { width: 200px; height: 200px; object-fit: cover; border-radius: 10px; }
+.hero-info { flex: 1; }
+.hero-info h1 { color: #c0392b; margin-bottom: 15px; font-size: 28px; }
+.hero-name { color: #3498db; font-size: 18px; margin-bottom: 15px; }
+.meta { display: flex; gap: 20px; color: #999; font-size: 14px; }
+.meta span { background: #f9f9f9; padding: 5px 12px; border-radius: 3px; }
 .content { line-height: 1.8; font-size: 16px; color: #333; }
 .back { display: inline-block; margin-top: 30px; color: #c0392b; text-decoration: none; }
 .footer { background: #333; color: #fff; padding: 30px 0; text-align: center; margin-top: 50px; }

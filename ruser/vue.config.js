@@ -8,9 +8,35 @@ module.exports = defineConfig({
         changeOrigin: true,
         pathRewrite: {
           '^/api': ''
+        },
+        cookieDomainRewrite: {
+          '*': ''
+        },
+        cookiePathRewrite: {
+          '*': ''
+        }
+      },
+      '/news/comment': {
+        target: 'http://localhost:8087/red',
+        changeOrigin: true,
+        cookieDomainRewrite: {
+          '*': ''
+        },
+        cookiePathRewrite: {
+          '*': ''
+        }
+      },
+      '/images': {
+        target: 'http://localhost:8087/red',
+        changeOrigin: true,
+        cookieDomainRewrite: {
+          '*': ''
+        },
+        cookiePathRewrite: {
+          '*': ''
         }
       }
     },
-    port: 8081
+    port: 8083
   }
 })

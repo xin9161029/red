@@ -58,7 +58,8 @@ public class AdminOrderServlet extends HttpServlet {
                 List<Order> list = page.getList();
                 for (int i = 0; i < list.size(); i++) {
                     Order order = list.get(i);
-                    sb.append("{\"id\":").append(order.getId()).append(",\"orderNo\":\"").append(order.getOrderNo()).append("\",\"username\":\"").append(order.getUsername() != null ? order.getUsername() : "").append("\",\"bookName\":\"").append(order.getBookName() != null ? order.getBookName() : "").append("\",\"quantity\":").append(order.getQuantity()).append(",\"totalPrice\":").append(order.getTotalPrice()).append(",\"status\":").append(order.getStatus()).append(",\"createTime\":\"").append(order.getCreateTime()).append("\"}");
+                    String createTimeStr = order.getCreateTime() != null ? order.getCreateTime().toString() : "";
+                    sb.append("{\"id\":").append(order.getId()).append(",\"orderNo\":\"").append(escapeJson(order.getOrderNo())).append("\",\"username\":\"").append(order.getUsername() != null ? escapeJson(order.getUsername()) : "").append("\",\"bookName\":\"").append(order.getBookName() != null ? escapeJson(order.getBookName()) : "").append("\",\"quantity\":").append(order.getQuantity()).append(",\"totalPrice\":").append(order.getTotalPrice()).append(",\"status\":").append(order.getStatus()).append(",\"createTime\":\"").append(escapeJson(createTimeStr)).append("\"}");
                     if (i < list.size() - 1) sb.append(",");
                 }
                 sb.append("],\"totalPage\":").append(page.getTotalPage()).append(",\"currentPage\":").append(page.getCurrentPage()).append("}}");
@@ -68,5 +69,17 @@ public class AdminOrderServlet extends HttpServlet {
                 request.getRequestDispatcher("/admin/order_list.jsp").forward(request, response);
             }
         }
+    }
+    
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doGet(request, response);
+    }
+    
+    private String escapeJson(String str) {
+        if (str == null) return "";
+        return str.replace("\\", "\\\\")
+                  .replace("\"", "\\\"")
+                  .replace("\n", "\\n")
+                  .replace("\r", "\\r");
     }
 }

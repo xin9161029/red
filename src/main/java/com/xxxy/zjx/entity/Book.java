@@ -9,6 +9,7 @@ public class Book {
     private String author;
     private BigDecimal price;
     private Integer stock;
+    private Integer sales;
     private String description;
     private String image;
     private Integer status;
@@ -54,6 +55,14 @@ public class Book {
 
     public void setStock(Integer stock) {
         this.stock = stock;
+    }
+
+    public Integer getSales() {
+        return sales;
+    }
+
+    public void setSales(Integer sales) {
+        this.sales = sales;
     }
 
     public String getDescription() {

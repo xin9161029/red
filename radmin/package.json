@@ -7,6 +7,9 @@
     "build": "vue-cli-service build",
     "lint": "vue-cli-service lint"
   },
+  "overrides": {
+    "http-proxy-middleware": "^2.0.6"
+  },
   "dependencies": {
     "core-js": "^3.8.3",
     "vue": "^3.2.13",

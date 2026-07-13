@@ -18,6 +18,30 @@
         </div>
       </div>
     </div>
+    <div class="carousel">
+      <div class="container">
+        <div class="carousel-wrapper">
+          <div class="carousel-inner" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
+            <div class="carousel-item">
+              <img src="../images/1.png" alt="红色精神">
+            </div>
+            <div class="carousel-item">
+              <img src="../images/国徽.png" alt="国徽">
+            </div>
+            <div class="carousel-item">
+              <img src="../images/天安门.png" alt="天安门">
+            </div>
+          </div>
+          <button class="carousel-prev" @click="prevSlide">&#10094;</button>
+          <button class="carousel-next" @click="nextSlide">&#10095;</button>
+          <div class="carousel-indicators">
+            <span v-for="(img, index) in carouselImages" :key="index" 
+                  :class="['indicator', { active: currentIndex === index }]"
+                  @click="goToSlide(index)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="main">
       <div class="container">
         <div class="section">
@@ -59,7 +83,10 @@ export default {
     return {
       newsList: [],
       storyList: [],
-      userInfo: {}
+      userInfo: {},
+      carouselImages: ['1.png', '国徽.png', '天安门.png'],
+      currentIndex: 0,
+      timer: null
     }
   },
   mounted() {
@@ -68,6 +95,10 @@ export default {
     if (user) {
       this.userInfo = JSON.parse(user)
     }
+    this.startCarousel()
+  },
+  beforeUnmount() {
+    this.stopCarousel()
   },
   methods: {
     async loadData() {
@@ -96,6 +127,26 @@ export default {
     handleLogout() {
       localStorage.removeItem('user')
       this.$router.push('/login')
+    },
+    startCarousel() {
+      this.timer = setInterval(() => {
+        this.nextSlide()
+      }, 4000)
+    },
+    stopCarousel() {
+      if (this.timer) {
+        clearInterval(this.timer)
+        this.timer = null
+      }
+    },
+    nextSlide() {
+      this.currentIndex = (this.currentIndex + 1) % this.carouselImages.length
+    },
+    prevSlide() {
+      this.currentIndex = (this.currentIndex - 1 + this.carouselImages.length) % this.carouselImages.length
+    },
+    goToSlide(index) {
+      this.currentIndex = index
     }
   }
 }
@@ -210,5 +261,76 @@ export default {
   padding: 30px 0;
   text-align: center;
   margin-top: 50px;
+}
+.carousel {
+  background: #fff;
+  padding: 20px 0;
+}
+.carousel-wrapper {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.carousel-inner {
+  display: flex;
+  transition: transform 0.5s ease-in-out;
+  height: 100%;
+}
+.carousel-item {
+  flex: 0 0 100%;
+  height: 100%;
+}
+.carousel-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.carousel-prev, .carousel-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(192, 57, 43, 0.8);
+  color: #fff;
+  border: none;
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.3s;
+}
+.carousel-prev:hover, .carousel-next:hover {
+  background: rgba(192, 57, 43, 1);
+}
+.carousel-prev {
+  left: 15px;
+}
+.carousel-next {
+  right: 15px;
+}
+.carousel-indicators {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+.indicator {
+  width: 12px;
+  height: 12px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.indicator.active {
+  background: #c0392b;
+  width: 30px;
+  border-radius: 6px;
 }
 </style>

@@ -53,6 +53,12 @@
       <artifactId>commons-io</artifactId>
       <version>2.15.1</version>
     </dependency>
+
+    <dependency>
+      <groupId>org.json</groupId>
+      <artifactId>json</artifactId>
+      <version>20231013</version>
+    </dependency>
   </dependencies>
 
   <build>
@@ -75,6 +81,18 @@
         <configuration>
           <warSourceDirectory>src/main/webapp</warSourceDirectory>
           <failOnMissingWebXml>false</failOnMissingWebXml>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.tomcat.maven</groupId>
+        <artifactId>tomcat7-maven-plugin</artifactId>
+        <version>2.2</version>
+        <configuration>
+          <url>http://localhost:8087/manager/text</url>
+          <username>admin</username>
+          <password></password>
+          <path>/red</path>
+          <update>true</update>
         </configuration>
       </plugin>
     </plugins>

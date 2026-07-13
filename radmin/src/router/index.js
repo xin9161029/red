@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -14,17 +14,13 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes
 })
 
 router.beforeEach((to, from, next) => {
-  const admin = localStorage.getItem('admin')
-  if (to.path !== '/login' && !admin) {
-    next('/login')
-  } else {
-    next()
-  }
+  console.log('router guard: from.path=', from.path, 'to.path=', to.path)
+  next()
 })
 
 export default router

@@ -22,11 +22,27 @@
       <div class="container">
         <div class="section">
           <h2>英雄故事</h2>
+          <div class="search-bar">
+            <input type="text" v-model="keyword" placeholder="搜索英雄名称、故事标题..." @keyup.enter="handleSearch">
+            <button @click="handleSearch">搜索</button>
+            <button @click="clearSearch" v-if="keyword">清空</button>
+          </div>
           <div class="story-list">
             <div v-for="story in page.list" :key="story.id" class="story-item" @click="goDetail(story.id)">
-              <h3>{{ story.title }}</h3>
-              <p>{{ story.content }}</p>
-              <span class="more">查看详情 ></span>
+              <div class="story-image">
+                <img :src="getImageUrl(story.image)" :alt="story.heroName" />
+                <span v-if="story.isTop === 1" class="top-tag">置顶</span>
+              </div>
+              <div class="story-content">
+                <h3>{{ story.title }}</h3>
+                <p class="hero-name">英雄：{{ story.heroName }}</p>
+                <p>{{ story.content }}</p>
+                <div class="story-footer">
+                  <span class="category">{{ story.category }}</span>
+                  <span class="views">浏览量：{{ story.viewCount }}</span>
+                </div>
+                <span class="more">查看详情 ></span>
+              </div>
             </div>
           </div>
           <div class="pagination">
@@ -51,7 +67,8 @@ export default {
   data() {
     return {
       page: { list: [], totalPage: 1, currentPage: 1 },
-      userInfo: {}
+      userInfo: {},
+      keyword: ''
     }
   },
   mounted() {
@@ -62,7 +79,11 @@ export default {
   methods: {
     async loadData(pageNum) {
       try {
-        const res = await fetch(`/api/story?pageNum=${pageNum}`, {
+        let url = `/api/story?pageNum=${pageNum}`
+        if (this.keyword) {
+          url += `&keyword=${encodeURIComponent(this.keyword)}`
+        }
+        const res = await fetch(url, {
           headers: { 'Accept': 'application/json' }
         })
         const data = await res.json()
@@ -71,11 +92,22 @@ export default {
         console.error('加载故事失败', error)
       }
     },
+    handleSearch() {
+      this.loadData(1)
+    },
+    clearSearch() {
+      this.keyword = ''
+      this.loadData(1)
+    },
     goDetail(id) {
       this.$router.push(`/story/detail/${id}`)
     },
     changePage(pageNum) {
       this.loadData(pageNum)
+    },
+    getImageUrl(image) {
+      if (!image) return '/images/1.png'
+      return `/images/${image}`
     },
     handleLogout() {
       localStorage.removeItem('user')
@@ -99,12 +131,24 @@ export default {
 .main { padding: 30px 0; }
 .section { background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
 .section h2 { color: #c0392b; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #c0392b; }
-.story-list { display: flex; flex-wrap: wrap; }
-.story-item { width: 30%; margin-right: 3.33%; margin-bottom: 20px; background: #f9f9f9; padding: 20px; border-radius: 8px; cursor: pointer; transition: transform 0.3s; }
-.story-item:hover { transform: translateY(-5px); }
-.story-item h3 { color: #c0392b; margin-bottom: 10px; font-size: 16px; }
-.story-item p { color: #666; font-size: 14px; line-height: 1.6; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.more { color: #c0392b; font-size: 14px; }
+.search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+.search-bar input { flex: 1; padding: 12px 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+.search-bar button { padding: 12px 20px; background: #c0392b; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+.search-bar button:hover { background: #a93226; }
+.story-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+.story-item { background: #fff; padding: 20px; border-radius: 12px; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+.story-item:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+.story-image { position: relative; width: 100%; height: 200px; margin-bottom: 15px; }
+.story-image img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.top-tag { position: absolute; top: 8px; left: 8px; background: #c0392b; color: #fff; padding: 4px 10px; font-size: 12px; border-radius: 4px; font-weight: 500; }
+.story-content { flex: 1; display: flex; flex-direction: column; }
+.story-content h3 { color: #2c3e50; margin-bottom: 10px; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.hero-name { color: #DC143C; font-size: 14px; margin-bottom: 10px; font-weight: 500; }
+.story-content p { color: #666; font-size: 13px; line-height: 1.6; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.story-footer { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.category { color: #f39c12; font-size: 12px; background: rgba(243,156,18,0.15); padding: 4px 10px; border-radius: 4px; }
+.views { color: #999; font-size: 12px; }
+.more { color: #DC143C; font-size: 14px; margin-top: auto; font-weight: 500; text-align: right; }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; }
 .pagination button { padding: 8px 16px; border: 1px solid #ddd; border-radius: 5px; cursor: pointer; background: #fff; }
 .pagination button:hover { background: #c0392b; color: #fff; border-color: #c0392b; }
