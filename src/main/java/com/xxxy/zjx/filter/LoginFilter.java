@@ -33,7 +33,7 @@ public class LoginFilter implements Filter {
             return;
         }
         
-        String[] allowedPaths = {"/login", "/register", "/admin/login", "/login.jsp", "/register.jsp", "/admin/login.jsp", "/debug", "/upload"};
+        String[] allowedPaths = {"/login", "/register", "/admin/login", "/login.jsp", "/register.jsp", "/admin/login.jsp", "/debug", "/upload", "/admin/ocr"};
         boolean allowed = false;
         for (String path : allowedPaths) {
             if (uri.equals(contextPath + path) || uri.contains(path)) {

@@ -1,7 +1,9 @@
 package com.xxxy.zjx.servlet.admin;
 
 import com.xxxy.zjx.dao.QuestionDAO;
+import com.xxxy.zjx.dao.QuizTypeDAO;
 import com.xxxy.zjx.entity.Question;
+import com.xxxy.zjx.entity.QuizType;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -15,6 +17,7 @@ import java.util.List;
 public class AdminQuestionServlet extends HttpServlet {
 
     private QuestionDAO questionDAO = new QuestionDAO();
+    private QuizTypeDAO quizTypeDAO = new QuizTypeDAO();
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String accept = request.getHeader("Accept");
@@ -44,6 +47,42 @@ public class AdminQuestionServlet extends HttpServlet {
             } else {
                 response.sendRedirect(request.getContextPath() + "/admin/question");
             }
+        } else if ("maxQuizType".equals(action)) {
+            int maxType = quizTypeDAO.getMaxId();
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"success\":true,\"maxType\":" + maxType + "}");
+        } else if ("addQuizType".equals(action)) {
+            String name = request.getParameter("name");
+            String description = request.getParameter("description");
+            if (name != null && !name.trim().isEmpty()) {
+                QuizType quizType = new QuizType();
+                quizType.setName(name.trim());
+                quizType.setDescription(description != null ? description.trim() : "");
+                Integer newId = quizTypeDAO.add(quizType);
+                if (newId != null) {
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\":true,\"message\":\"试卷创建成功\",\"id\":" + newId + "}");
+                } else {
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\":false,\"message\":\"试卷创建失败\"}");
+                }
+            } else {
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"success\":false,\"message\":\"请输入试卷名称\"}");
+            }
+            return;
+        } else if ("quizTypes".equals(action)) {
+            List<QuizType> quizTypes = quizTypeDAO.findAll();
+            response.setContentType("application/json;charset=UTF-8");
+            StringBuilder sb = new StringBuilder("{\"success\":true,\"types\":[");
+            for (int i = 0; i < quizTypes.size(); i++) {
+                QuizType type = quizTypes.get(i);
+                sb.append("{\"id\":").append(type.getId()).append(",\"name\":\"").append(type.getName()).append("\",\"description\":\"").append(type.getDescription() != null ? type.getDescription() : "").append("\"}");
+                if (i < quizTypes.size() - 1) sb.append(",");
+            }
+            sb.append("]}");
+            response.getWriter().write(sb.toString());
+            return;
         } else {
             List<Question> list = questionDAO.findAll();
             
@@ -72,6 +111,28 @@ public class AdminQuestionServlet extends HttpServlet {
         
         try {
             String action = request.getParameter("action");
+            
+            if ("addQuizType".equals(action)) {
+                String name = request.getParameter("name");
+                String description = request.getParameter("description");
+                if (name != null && !name.trim().isEmpty()) {
+                    QuizType quizType = new QuizType();
+                    quizType.setName(name.trim());
+                    quizType.setDescription(description != null ? description.trim() : "");
+                    Integer newId = quizTypeDAO.add(quizType);
+                    if (newId != null) {
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"success\":true,\"message\":\"试卷创建成功\",\"id\":" + newId + "}");
+                    } else {
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"success\":false,\"message\":\"试卷创建失败\"}");
+                    }
+                } else {
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\":false,\"message\":\"请输入试卷名称\"}");
+                }
+                return;
+            }
             
             String content = request.getParameter("content");
             String optionA = request.getParameter("optionA");

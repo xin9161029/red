@@ -61,7 +61,7 @@ export default {
           console.log('token stored:', localStorage.getItem('adminToken'))
           console.log('login success, redirecting to /index')
           setTimeout(() => {
-            window.location.href = 'http://localhost:8082/#/index'
+            window.location.href = window.location.origin + '/#/index'
           }, 100)
         } else {
           this.error = data.message || '用户名或密码错误'

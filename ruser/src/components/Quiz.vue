@@ -111,11 +111,50 @@ export default {
     }
   },
   mounted() {
+    this.loadQuizTypes()
     this.loadQuestions()
     const user = localStorage.getItem('user')
     if (user) this.userInfo = JSON.parse(user)
   },
   methods: {
+    async loadQuizTypes() {
+      try {
+        const res = await fetch('/api/quiz?action=types', {
+          headers: { 'Accept': 'application/json' },
+          credentials: 'include'
+        })
+        const data = await res.json()
+        if (data.success && data.types && data.types.length > 0) {
+          this.quizTypes = data.types.map(t => ({
+            id: t.id,
+            name: t.name,
+            desc: t.desc || '',
+            icon: this.getIconForQuiz(t.id),
+            count: t.count || 5
+          }))
+        } else {
+          this.quizTypes = [
+            { id: 1, name: '毛泽东思想概论', desc: '探索社会主义建设道路的理论成果', icon: '📚', count: 5 },
+            { id: 2, name: '党的建设与红船精神', desc: '中国共产党的基本理论与精神传承', icon: '🚢', count: 5 },
+            { id: 3, name: '长征精神与延安精神', desc: '中国革命历史中的伟大精神', icon: '🏔️', count: 5 }
+          ]
+        }
+      } catch (error) {
+        console.error('加载试卷类型失败', error)
+        this.quizTypes = [
+          { id: 1, name: '毛泽东思想概论', desc: '探索社会主义建设道路的理论成果', icon: '📚', count: 5 },
+          { id: 2, name: '党的建设与红船精神', desc: '中国共产党的基本理论与精神传承', icon: '🚢', count: 5 },
+          { id: 3, name: '长征精神与延安精神', desc: '中国革命历史中的伟大精神', icon: '🏔️', count: 5 }
+        ]
+      }
+      if (this.quizTypes.length > 0) {
+        this.selectedQuiz = this.quizTypes[0].id
+      }
+    },
+    getIconForQuiz(id) {
+      const icons = ['📚', '🚢', '🏔️', '⭐', '🔥', '💡', '🎯', '🌟']
+      return icons[(id - 1) % icons.length]
+    },
     selectQuiz(quizId) {
       this.selectedQuiz = quizId
       this.loadQuestions()

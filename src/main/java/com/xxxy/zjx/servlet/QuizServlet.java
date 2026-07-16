@@ -2,9 +2,11 @@ package com.xxxy.zjx.servlet;
 
 import com.xxxy.zjx.dao.AnswerRecordDAO;
 import com.xxxy.zjx.dao.QuestionDAO;
+import com.xxxy.zjx.dao.QuizTypeDAO;
 import com.xxxy.zjx.dao.UserDAO;
 import com.xxxy.zjx.entity.AnswerRecord;
 import com.xxxy.zjx.entity.Question;
+import com.xxxy.zjx.entity.QuizType;
 import com.xxxy.zjx.entity.User;
 
 import javax.servlet.ServletException;
@@ -22,13 +24,30 @@ public class QuizServlet extends HttpServlet {
     private QuestionDAO questionDAO = new QuestionDAO();
     private AnswerRecordDAO answerRecordDAO = new AnswerRecordDAO();
     private UserDAO userDAO = new UserDAO();
+    private QuizTypeDAO quizTypeDAO = new QuizTypeDAO();
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String accept = request.getHeader("Accept");
         boolean isAjax = accept != null && accept.contains("application/json");
         
         String action = request.getParameter("action");
-        if ("history".equals(action)) {
+        if ("types".equals(action)) {
+            List<QuizType> quizTypes = quizTypeDAO.findAll();
+            
+            if (isAjax) {
+                response.setContentType("application/json;charset=UTF-8");
+                StringBuilder sb = new StringBuilder("{\"success\":true,\"types\":[");
+                for (int i = 0; i < quizTypes.size(); i++) {
+                    QuizType type = quizTypes.get(i);
+                    int count = questionDAO.getQuestionCountByQuizType(type.getId());
+                    sb.append("{\"id\":").append(type.getId()).append(",\"name\":\"").append(type.getName()).append("\",\"desc\":\"").append(type.getDescription() != null ? type.getDescription() : "").append("\",\"count\":").append(count).append("}");
+                    if (i < quizTypes.size() - 1) sb.append(",");
+                }
+                sb.append("]}");
+                response.getWriter().write(sb.toString());
+            }
+            return;
+        } else if ("history".equals(action)) {
             HttpSession session = request.getSession();
             User user = (User) session.getAttribute("user");
             
@@ -45,22 +64,24 @@ public class QuizServlet extends HttpServlet {
             List<AnswerRecord> records = answerRecordDAO.findByUserId(user.getId());
             Integer totalScore = answerRecordDAO.getTotalScore(user.getId());
             
-            Integer score1 = answerRecordDAO.getLatestScoreByQuizType(user.getId(), 1);
-            Integer score2 = answerRecordDAO.getLatestScoreByQuizType(user.getId(), 2);
-            Integer score3 = answerRecordDAO.getLatestScoreByQuizType(user.getId(), 3);
+            List<QuizType> allQuizTypes = quizTypeDAO.findAll();
             
             if (isAjax) {
                 response.setContentType("application/json;charset=UTF-8");
                 StringBuilder sb = new StringBuilder("{\"success\":true,\"records\":[");
                 for (int i = 0; i < records.size(); i++) {
                     AnswerRecord record = records.get(i);
-                    sb.append("{\"id\":").append(record.getId()).append(",\"questionId\":").append(record.getQuestionId()).append(",\"userAnswer\":\"").append(record.getUserAnswer() != null ? record.getUserAnswer() : "").append("\",\"isCorrect\":").append(record.getIsCorrect()).append(",\"score\":").append(record.getScore()).append(",\"createTime\":\"").append(record.getCreateTime()).append("\",\"quizType\":").append(record.getQuizType()).append(",\"batchId\":\"").append(record.getBatchId() != null ? record.getBatchId() : "").append("\"}");
+                    String quizTypeName = quizTypeDAO.findNameById(record.getQuizType());
+                    sb.append("{\"id\":").append(record.getId()).append(",\"questionId\":").append(record.getQuestionId()).append(",\"userAnswer\":\"").append(record.getUserAnswer() != null ? record.getUserAnswer() : "").append("\",\"isCorrect\":").append(record.getIsCorrect()).append(",\"score\":").append(record.getScore()).append(",\"createTime\":\"").append(record.getCreateTime()).append("\",\"quizType\":").append(record.getQuizType()).append(",\"quizTypeName\":\"").append(quizTypeName).append("\",\"batchId\":\"").append(record.getBatchId() != null ? record.getBatchId() : "").append("\"}");
                     if (i < records.size() - 1) sb.append(",");
                 }
                 sb.append("],\"totalScore\":").append(totalScore != null ? totalScore : 0);
-                sb.append(",\"score1\":").append(score1 != null ? score1 : 0);
-                sb.append(",\"score2\":").append(score2 != null ? score2 : 0);
-                sb.append(",\"score3\":").append(score3 != null ? score3 : 0);
+                
+                for (QuizType type : allQuizTypes) {
+                    Integer score = answerRecordDAO.getLatestScoreByQuizType(user.getId(), type.getId());
+                    sb.append(",\"score").append(type.getId()).append("\":").append(score != null ? score : 0);
+                }
+                
                 sb.append("}");
                 response.getWriter().write(sb.toString());
             } else {

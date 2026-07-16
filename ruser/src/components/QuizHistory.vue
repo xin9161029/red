@@ -33,25 +33,11 @@
             </div>
             
             <div class="quiz-scores">
-              <div class="quiz-score-card">
-                <div class="quiz-icon">📚</div>
+              <div v-for="type in quizTypes" :key="type.id" class="quiz-score-card">
+                <div class="quiz-icon">{{ getQuizIcon(type.id) }}</div>
                 <div class="quiz-info">
-                  <div class="quiz-name">毛泽东思想概论</div>
-                  <div class="quiz-score">最新得分：{{ quizScores[1] || 0 }}分</div>
-                </div>
-              </div>
-              <div class="quiz-score-card">
-                <div class="quiz-icon">🚢</div>
-                <div class="quiz-info">
-                  <div class="quiz-name">党的建设与红船精神</div>
-                  <div class="quiz-score">最新得分：{{ quizScores[2] || 0 }}分</div>
-                </div>
-              </div>
-              <div class="quiz-score-card">
-                <div class="quiz-icon">🏔️</div>
-                <div class="quiz-info">
-                  <div class="quiz-name">长征精神与延安精神</div>
-                  <div class="quiz-score">最新得分：{{ quizScores[3] || 0 }}分</div>
+                  <div class="quiz-name">{{ type.name }}</div>
+                  <div class="quiz-score">最新得分：{{ quizScores[type.id] || 0 }}分</div>
                 </div>
               </div>
             </div>
@@ -103,6 +89,7 @@ export default {
       records: [],
       totalScore: 0,
       quizScores: {},
+      quizTypes: [],
       userInfo: {}
     }
   },
@@ -120,11 +107,40 @@ export default {
     }
   },
   mounted() {
-    this.loadHistory()
+    this.initData()
     const user = localStorage.getItem('user')
     if (user) this.userInfo = JSON.parse(user)
   },
   methods: {
+    async initData() {
+      await this.loadQuizTypes()
+      await this.loadHistory()
+    },
+    async loadQuizTypes() {
+      try {
+        const res = await fetch('/api/quiz?action=types', {
+          headers: { 'Accept': 'application/json' },
+          credentials: 'include'
+        })
+        const data = await res.json()
+        if (data.success && data.types) {
+          this.quizTypes = data.types
+        } else {
+          this.quizTypes = [
+            { id: 1, name: '毛泽东思想概论', desc: '' },
+            { id: 2, name: '党的建设与红船精神', desc: '' },
+            { id: 3, name: '长征精神与延安精神', desc: '' }
+          ]
+        }
+      } catch (error) {
+        console.error('加载试卷类型失败', error)
+        this.quizTypes = [
+          { id: 1, name: '毛泽东思想概论', desc: '' },
+          { id: 2, name: '党的建设与红船精神', desc: '' },
+          { id: 3, name: '长征精神与延安精神', desc: '' }
+        ]
+      }
+    },
     async loadHistory() {
       try {
         const res = await fetch('/api/quiz?action=history', {
@@ -134,11 +150,11 @@ export default {
         const data = await res.json()
         console.log('答题历史数据:', data)
         this.totalScore = data.totalScore || 0
-        this.quizScores = {
-          1: data.score1 !== undefined ? data.score1 : 0,
-          2: data.score2 !== undefined ? data.score2 : 0,
-          3: data.score3 !== undefined ? data.score3 : 0
-        }
+        this.quizScores = {}
+        this.quizTypes.forEach(type => {
+          const scoreKey = 'score' + type.id
+          this.quizScores[type.id] = data[scoreKey] !== undefined ? data[scoreKey] : 0
+        })
         this.records = data.records || []
       } catch (error) {
         console.error('加载答题历史失败', error)
@@ -148,20 +164,13 @@ export default {
       return time || ''
     },
     getQuizTypeName(quizType) {
-      const names = {
-        1: '毛泽东思想概论',
-        2: '党的建设与红船精神',
-        3: '长征精神与延安精神'
-      }
-      return names[quizType] || '未知试卷'
+      const type = this.quizTypes.find(t => Number(t.id) === Number(quizType))
+      return type ? type.name : '未知试卷'
     },
     getQuizIcon(quizType) {
-      const icons = {
-        1: '📚',
-        2: '🚢',
-        3: '🏔️'
-      }
-      return icons[quizType] || '📝'
+      const icons = ['📚', '🚢', '🏔️', '🎯', '📖', '⭐', '🔥', '💪']
+      const index = (quizType - 1) % icons.length
+      return icons[index] || '📝'
     },
     handleLogout() {
       localStorage.removeItem('user')

@@ -6,7 +6,6 @@ export function authFetch(url, options = {}) {
     options.headers = {}
   }
   
-  // 如果是 Headers 对象，转为普通对象
   if (options.headers instanceof Headers) {
     const obj = {}
     options.headers.forEach((value, key) => {
@@ -15,15 +14,15 @@ export function authFetch(url, options = {}) {
     options.headers = obj
   }
   
-  // 添加 Authorization 头
   if (token) {
     options.headers['Authorization'] = token
   }
   
-  // 确保 Accept 头存在
   if (!options.headers['Accept']) {
     options.headers['Accept'] = 'application/json'
   }
+  
+  options.credentials = 'include'
   
   return fetch(url, options)
 }

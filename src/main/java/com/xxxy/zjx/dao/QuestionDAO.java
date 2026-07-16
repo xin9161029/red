@@ -183,6 +183,71 @@ public class QuestionDAO {
         return false;
     }
 
+    public List<Integer> getDistinctQuizTypes() {
+        String sql = "SELECT DISTINCT quiz_type FROM question ORDER BY quiz_type ASC";
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+        List<Integer> types = new ArrayList<>();
+        try {
+            conn = DBUtil.getConnection();
+            pstmt = conn.prepareStatement(sql);
+            rs = pstmt.executeQuery();
+            while (rs.next()) {
+                types.add(rs.getInt("quiz_type"));
+            }
+        } catch (SQLException e) {
+            System.err.println("QuestionDAO.getDistinctQuizTypes error: " + e.getMessage());
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, pstmt, rs);
+        }
+        return types;
+    }
+
+    public int getQuestionCountByQuizType(Integer quizType) {
+        String sql = "SELECT COUNT(*) FROM question WHERE quiz_type = ?";
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, quizType);
+            rs = pstmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("QuestionDAO.getQuestionCountByQuizType error: " + e.getMessage());
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, pstmt, rs);
+        }
+        return 0;
+    }
+
+    public int getMaxQuizType() {
+        String sql = "SELECT COALESCE(MAX(quiz_type), 3) FROM question";
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            pstmt = conn.prepareStatement(sql);
+            rs = pstmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("QuestionDAO.getMaxQuizType error: " + e.getMessage());
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(conn, pstmt, rs);
+        }
+        return 3;
+    }
+
     public void initQuestions() {
         List<Question> questions = new ArrayList<>();
         
