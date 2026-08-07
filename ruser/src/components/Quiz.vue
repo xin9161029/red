@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="quiz-container">
     <div class="header">
       <div class="container">
@@ -88,7 +88,7 @@
     </div>
     <div class="footer">
       <div class="container">
-        <p>红色精神传承与学习平台 © 2024</p>
+        <p>红色精神传承与学习平台 © 2026</p>
       </div>
     </div>
   </div>

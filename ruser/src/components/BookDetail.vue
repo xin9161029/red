@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="detail-container">
     <div class="header">
       <div class="container">
@@ -48,7 +48,7 @@
     </div>
     <div class="footer">
       <div class="container">
-        <p>红色精神传承与学习平台 © 2024</p>
+        <p>红色精神传承与学习平台 © 2026</p>
       </div>
     </div>
     <div v-if="showPayModal" class="pay-modal" @click.self="closePayModal">
