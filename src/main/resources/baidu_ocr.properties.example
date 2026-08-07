@@ -1,0 +1,12 @@
+# 百度云 OCR / AI 配置模板
+# 复制本文件为 baidu_ocr.properties 并填入真实密钥（该文件不会提交到仓库）
+# 密钥获取：https://console.bce.baidu.com/
+
+# 文字识别 OCR
+baidu.ocr.apiKey=your_ocr_api_key_here
+baidu.ocr.secretKey=your_ocr_secret_key_here
+
+# 千帆 AI（大模型）
+baidu.ai.apiKey=your_ai_api_key_here
+baidu.ai.secretKey=your_ai_secret_key_here
+baidu.ai.useOpenaiCompatible=true

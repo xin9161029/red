@@ -40,3 +40,9 @@ build/
 ### 临时/生成文件 ###
 tempfile_*.mermaid
 **/dao/tempfile_*.mermaid
+
+### 敏感配置（本地保留，不入库）###
+src/main/resources/baidu_ocr.properties
+
+### 编译产物 ###
+/TestMySQL.class
