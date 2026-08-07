@@ -224,51 +224,83 @@ npm run serve
 
 ### 用户前台
 
-**登录页**
+**首页**
 
-![登录页](docs/screenshots/login.png)
+![首页](docs/screenshots/首页.jpeg)
 
 **红色新闻**
 
-![红色新闻](docs/screenshots/news.png)
+![红色新闻](docs/screenshots/红色新闻.jpeg)
 
 **英雄故事**
 
-![英雄故事](docs/screenshots/story.png)
+![英雄故事](docs/screenshots/英雄故事.jpeg)
 
 **红色商城**
 
-![红色商城](docs/screenshots/book.png)
+![红色商城](docs/screenshots/红色商城.jpeg)
 
 **知识答题**
 
-![知识答题](docs/screenshots/quiz.png)
+![知识答题](docs/screenshots/知识答题.jpeg)
+
+**答题记录**
+
+![答题记录](docs/screenshots/答题记录.jpeg)
+
+**学习心得**
+
+![学习心得](docs/screenshots/学习心得.jpeg)
+
+**购物车**
+
+![购物车](docs/screenshots/购物车.jpeg)
+
+**模拟支付**
+
+![模拟支付](docs/screenshots/模拟支付.jpeg)
+
+**我的订单**
+
+![我的订单](docs/screenshots/我的订单.jpeg)
+
+**个人中心**
+
+![个人中心](docs/screenshots/个人中心.jpeg)
 
 ### 管理后台
 
-**管理后台首页**
+**管理端数据统计**
 
-![管理后台首页](docs/screenshots/admin-index.png)
+![管理端数据统计](docs/screenshots/管理端数据统计.jpeg)
 
-**用户管理**
+**新闻管理**
 
-![用户管理](docs/screenshots/admin-user.png)
+![新闻管理](docs/screenshots/新闻管理.jpeg)
+
+**故事管理**
+
+![故事管理](docs/screenshots/故事管理.jpeg)
 
 **书籍管理**（支持 OCR 识别）
 
-![书籍管理](docs/screenshots/admin-book.png)
+![书籍管理](docs/screenshots/书籍管理.jpeg)
 
 **题库管理**（支持 AI 出题）
 
-![题库管理](docs/screenshots/admin-question.png)
+![题库管理](docs/screenshots/题库管理.jpeg)
 
 **订单管理**
 
-![订单管理](docs/screenshots/admin-order.png)
+![订单管理](docs/screenshots/订单管理.jpeg)
 
 **留言管理**
 
-![留言管理](docs/screenshots/admin-message.png)
+![留言管理](docs/screenshots/留言管理.jpeg)
+
+**用户管理**
+
+![用户管理](docs/screenshots/用户管理.jpeg)
 
 ## 💡 核心功能说明
 
