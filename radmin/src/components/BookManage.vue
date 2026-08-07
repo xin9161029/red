@@ -240,6 +240,7 @@ export default {
         this.ocrResults = []
       }
     },
+    //处理图片上传
     async handleImageUpload(event) {
       const file = event.target.files[0]
       if (!file) return
@@ -249,6 +250,7 @@ export default {
       try {
         const formData = new FormData()
         formData.append('file', file)
+        //post
         const res = await fetch('/api/upload', {
           method: 'POST',
           headers: { 'Accept': 'application/json', 'Authorization': localStorage.getItem('adminToken') || '' },
@@ -259,7 +261,7 @@ export default {
           this.book.image = data.fileName
           this.uploading = false
           this.recognizing = true
-          await this.recognizeBookInfo(file)
+          await this.recognizeBookInfo(file)//ocr识别
           this.recognizing = false
         } else {
           this.error = data.message || '上传失败'
@@ -269,12 +271,14 @@ export default {
       } finally {
         this.uploading = false
         this.recognizing = false
-        event.target.value = ''
+        event.target.value = ''//清空文件输入
       }
     },
+    //移除图片
     removeImage() {
       this.book.image = ''
     },
+    //处理添加
       async handleAdd() {
         console.log('handleAdd called, book:', JSON.stringify(this.book))
         try {
