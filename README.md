@@ -222,37 +222,53 @@ npm run serve
 
 ## 🖼️ 项目截图
 
-> 截图位于 `docs/screenshots/` 目录，建议按下列清单补充。
-
 ### 用户前台
 
-| 页面 | 文件路径 | 说明 |
-|------|----------|------|
-| 首页 | `docs/screenshots/home.png` | 用户前台首页 |
-| 新闻列表 | `docs/screenshots/news.png` | 红色新闻资讯 |
-| 英雄故事 | `docs/screenshots/story.png` | 革命英雄事迹 |
-| 图书商城 | `docs/screenshots/book.png` | 图书浏览与购买 |
-| 知识答题 | `docs/screenshots/quiz.png` | 红色知识答题 |
-| 用户登录 | `docs/screenshots/login.png` | 用户登录页 |
+**登录页**
+
+![登录页](docs/screenshots/login.png)
+
+**红色新闻**
+
+![红色新闻](docs/screenshots/news.png)
+
+**英雄故事**
+
+![英雄故事](docs/screenshots/story.png)
+
+**红色商城**
+
+![红色商城](docs/screenshots/book.png)
+
+**知识答题**
+
+![知识答题](docs/screenshots/quiz.png)
 
 ### 管理后台
 
-| 页面 | 文件路径 | 说明 |
-|------|----------|------|
-| 管理登录 | `docs/screenshots/admin-login.png` | 管理员登录页 |
-| 后台首页 | `docs/screenshots/admin-index.png` | 管理后台仪表盘 |
-| 图书管理 | `docs/screenshots/admin-book.png` | 图书维护 + OCR 识别 |
-| 题库管理 | `docs/screenshots/admin-question.png` | 题库维护 + AI 出题 |
-| 订单管理 | `docs/screenshots/admin-order.png` | 订单列表与状态流转 |
+**管理后台首页**
 
-### 引用示例
+![管理后台首页](docs/screenshots/admin-index.png)
 
-```markdown
-![首页](docs/screenshots/home.png)
-![管理后台](docs/screenshots/admin-index.png)
-```
+**用户管理**
 
-> 📌 **截图方法**：启动项目后访问对应页面，按 `Win + Shift + S` 截图，保存为对应文件名放入 `docs/screenshots/` 目录，然后提交即可。
+![用户管理](docs/screenshots/admin-user.png)
+
+**书籍管理**（支持 OCR 识别）
+
+![书籍管理](docs/screenshots/admin-book.png)
+
+**题库管理**（支持 AI 出题）
+
+![题库管理](docs/screenshots/admin-question.png)
+
+**订单管理**
+
+![订单管理](docs/screenshots/admin-order.png)
+
+**留言管理**
+
+![留言管理](docs/screenshots/admin-message.png)
 
 ## 💡 核心功能说明
 
