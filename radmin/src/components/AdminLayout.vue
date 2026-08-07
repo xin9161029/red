@@ -1,43 +1,46 @@
-<template>
+﻿<template>
   <div class="admin-layout">
     <div class="sidebar">
       <div class="logo">红色平台管理后台</div>
       <div class="menu">
-        <router-link to="/" class="menu-item" @click="activeMenu = 'index'">
+        <router-link to="/index" class="menu-item">
           <span class="icon">📊</span>
           <span>数据统计</span>
         </router-link>
-        <router-link to="/news" class="menu-item" @click="activeMenu = 'news'">
+        <router-link to="/news" class="menu-item">
           <span class="icon">📰</span>
           <span>新闻管理</span>
         </router-link>
-        <router-link to="/story" class="menu-item" @click="activeMenu = 'story'">
+        <router-link to="/story" class="menu-item">
           <span class="icon">🏆</span>
           <span>故事管理</span>
         </router-link>
-        <router-link to="/question" class="menu-item" @click="activeMenu = 'question'">
+        <router-link to="/question" class="menu-item">
           <span class="icon">📝</span>
           <span>题库管理</span>
         </router-link>
-        <router-link to="/message" class="menu-item" @click="activeMenu = 'message'">
+        <router-link to="/message" class="menu-item">
           <span class="icon">💬</span>
           <span>留言管理</span>
         </router-link>
-        <router-link to="/book" class="menu-item" @click="activeMenu = 'book'">
+        <router-link to="/book" class="menu-item">
           <span class="icon">📚</span>
           <span>书籍管理</span>
         </router-link>
-        <router-link to="/orders" class="menu-item" @click="activeMenu = 'orders'">
+        <router-link to="/orders" class="menu-item">
           <span class="icon">🛒</span>
           <span>订单管理</span>
         </router-link>
-        <router-link to="/users" class="menu-item" @click="activeMenu = 'users'">
+        <router-link to="/users" class="menu-item">
           <span class="icon">👥</span>
           <span>用户管理</span>
         </router-link>
       </div>
       <div class="logout">
-        <a href="#" @click="handleLogout">退出登录</a>
+        <a href="#" @click.prevent="handleLogout">
+          <span class="icon">🚪</span>
+          <span>退出登录</span>
+        </a>
       </div>
     </div>
     <div class="main-content">
@@ -57,14 +60,13 @@ export default {
   name: 'AdminLayout',
   data() {
     return {
-      activeMenu: 'index',
       adminName: '管理员'
     }
   },
   computed: {
     currentTitle() {
       const titles = {
-        '/': '数据统计',
+        '/index': '数据统计',
         '/news': '新闻管理',
         '/story': '故事管理',
         '/question': '题库管理',
@@ -105,18 +107,76 @@ export default {
 
 <style scoped>
 .admin-layout { display: flex; min-height: 100vh; }
-.sidebar { width: 220px; background: #2c3e50; color: #fff; display: flex; flex-direction: column; }
-.logo { padding: 20px; font-size: 18px; font-weight: bold; background: #1a252f; text-align: center; }
-.menu { flex: 1; padding: 10px 0; }
-.menu-item { display: flex; align-items: center; padding: 12px 20px; color: #fff; text-decoration: none; }
-.menu-item:hover { background: #34495e; }
-.menu-item .icon { margin-right: 10px; font-size: 18px; }
-.logout { padding: 15px 20px; border-top: 1px solid #34495e; }
-.logout a { color: #fff; text-decoration: none; }
-.logout a:hover { color: #e74c3c; }
-.main-content { flex: 1; display: flex; flex-direction: column; background: #f5f5f5; }
-.header { padding: 15px 20px; background: #fff; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; }
+.sidebar {
+  width: 230px;
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+}
+.logo {
+  padding: 25px 20px;
+  font-size: 18px;
+  font-weight: bold;
+  background: rgba(0,0,0,0.2);
+  text-align: center;
+  letter-spacing: 2px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.menu { flex: 1; padding: 15px 10px; }
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 13px 18px;
+  color: #b8c5d6;
+  text-decoration: none;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  transition: all 0.3s ease;
+}
+.menu-item:hover {
+  background: rgba(220,20,60,0.15);
+  color: #fff;
+  transform: translateX(3px);
+}
+.menu-item.router-link-active {
+  background: linear-gradient(135deg, rgba(220,20,60,0.35) 0%, rgba(139,0,0,0.35) 100%);
+  color: #fff;
+  border-left: 3px solid #DC143C;
+  padding-left: 15px;
+}
+.menu-item .icon { margin-right: 12px; font-size: 18px; width: 24px; text-align: center; }
+.logout {
+  padding: 15px 20px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.logout a {
+  color: #ff8a80;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  background: rgba(220,20,60,0.1);
+  justify-content: center;
+}
+.logout a:hover {
+  background: rgba(220,20,60,0.25);
+  color: #fff;
+}
+.logout .icon { margin-right: 8px; }
+.main-content { flex: 1; display: flex; flex-direction: column; background: #f0f2f5; }
+.header {
+  padding: 16px 30px;
+  background: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
 .header .title { font-size: 20px; font-weight: bold; color: #2c3e50; }
-.header .user { color: #666; }
-.content { padding: 20px; }
+.header .user { color: #666; font-size: 14px; }
+.content { padding: 25px 30px; flex: 1; overflow-x: auto; }
 </style>

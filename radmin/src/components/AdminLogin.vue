@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="login-container">
     <div class="login-box">
       <div class="logo-icon">🔒</div>
@@ -13,7 +13,10 @@
           <label>密码</label>
           <input v-model="password" type="password" required placeholder="请输入密码">
         </div>
-        <button type="submit" class="btn">登录</button>
+        <button type="submit" class="btn" :disabled="logging">
+          <span v-if="logging" class="loading-spinner"></span>
+          {{ logging ? '登录中...' : '登录' }}
+        </button>
       </form>
     </div>
   </div>
@@ -26,17 +29,15 @@ export default {
     return {
       username: '',
       password: '',
-      error: ''
+      error: '',
+      logging: false
     }
   },
   methods: {
     async handleLogin() {
-      console.log('handleLogin called')
-      console.log('username:', this.username)
-      console.log('password:', this.password)
-      
+      this.logging = true
+      this.error = ''
       try {
-        console.log('sending request to /api/admin/login')
         const res = await fetch('/api/admin/login', {
           method: 'POST',
           headers: { 
@@ -46,30 +47,20 @@ export default {
           body: `username=${encodeURIComponent(this.username)}&password=${encodeURIComponent(this.password)}`,
           credentials: 'include'
         })
-        console.log('response status:', res.status)
-        console.log('response ok:', res.ok)
-        
         const data = await res.json()
-        console.log('response data:', data)
-        
         if (data.success) {
           localStorage.setItem('admin', JSON.stringify({ username: data.username }))
           if (data.token) {
             localStorage.setItem('adminToken', data.token)
           }
-          console.log('admin stored in localStorage:', localStorage.getItem('admin'))
-          console.log('token stored:', localStorage.getItem('adminToken'))
-          console.log('login success, redirecting to /index')
-          setTimeout(() => {
-            window.location.href = window.location.origin + '/#/index'
-          }, 100)
+          this.$router.push('/index')
         } else {
           this.error = data.message || '用户名或密码错误'
-          console.log('login failed:', this.error)
         }
       } catch (error) {
         this.error = '登录失败: ' + error.message
-        console.error('login error:', error)
+      } finally {
+        this.logging = false
       }
     }
   }
@@ -185,12 +176,32 @@ export default {
   margin-top: 15px;
   transition: all 0.3s ease;
   box-shadow: 0 4px 15px rgba(220,20,60,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
-.btn:hover {
+.btn:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(220,20,60,0.5);
 }
-.btn:active {
+.btn:active:not(:disabled) {
   transform: translateY(0);
+}
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.loading-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 </style>
